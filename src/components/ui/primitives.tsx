@@ -11,7 +11,7 @@ export function Button({ variant = "secondary", size = "md", className, ...props
     <button
       {...props}
       className={clsx(
-        "inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50",
+        "ca-press inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg font-medium disabled:cursor-not-allowed disabled:opacity-50",
         size === "md" ? "min-h-11 px-4 text-[15px]" : "min-h-9 px-3 text-sm",
         variant === "primary" && "bg-accent text-accent-ink hover:brightness-110",
         variant === "secondary" && "border border-line-2 bg-surface text-ink hover:bg-sunk",
@@ -28,7 +28,7 @@ export function Chip({ className, ...props }: ButtonHTMLAttributes<HTMLButtonEle
     <button
       {...props}
       className={clsx(
-        "min-h-10 rounded-full border border-line-2 bg-surface px-3.5 py-1.5 text-left text-sm text-ink hover:border-accent hover:text-accent",
+        "ca-press min-h-10 cursor-pointer rounded-full border border-line-2 bg-surface px-3.5 py-1.5 text-left text-sm text-ink hover:border-accent hover:bg-accent-soft hover:text-accent",
         className,
       )}
     />

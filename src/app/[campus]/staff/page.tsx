@@ -52,7 +52,7 @@ export default async function StaffInbox({ params, searchParams }: { params: Pro
     <div className="min-h-dvh" style={{ "--accent": campus.accent } as CSSProperties}>
       <AutoRefresh ms={10_000} />
       <Header
-        campusName={campus.name}
+        campusName={`${campus.shortName} Campus`}
         accent={campus.accent}
         area={`Staff · ${myDept?.name ?? (isAdmin ? "All offices" : "Office")}`}
         who={viewer.name}

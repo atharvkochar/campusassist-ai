@@ -1,0 +1,33 @@
+import Link from "next/link";
+
+const REPO = "https://github.com/atharvkochar/campusassist-ai";
+
+/** Footer for the public pages. Contact details are the fictional campus helpdesk. */
+export function SiteFooter() {
+  return (
+    <footer className="border-t border-line bg-surface">
+      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 text-sm sm:grid-cols-3">
+        <div>
+          <p className="font-semibold">CampusAssist</p>
+          <p className="mt-2 text-ink-3">Answers from your university&apos;s approved notices, with the source for every line.</p>
+        </div>
+        <nav aria-label="Footer" className="grid gap-2">
+          <Link className="w-fit text-ink-2 hover:text-accent" href="/north/ask">Ask North Campus</Link>
+          <Link className="w-fit text-ink-2 hover:text-accent" href="/riverside/ask">Ask Riverside Campus</Link>
+          <Link className="w-fit text-ink-2 hover:text-accent" href="/signin">Staff and admin sign in</Link>
+          <a className="w-fit text-ink-2 hover:text-accent" href={REPO} target="_blank" rel="noreferrer">Source code</a>
+        </nav>
+        <div className="grid content-start gap-2">
+          <p className="text-ink-3">North Campus student helpdesk</p>
+          <a className="w-fit text-ink-2 hover:text-accent" href="tel:04055501100">040-5550-1100</a>
+          <a className="w-fit text-ink-2 hover:text-accent" href="mailto:helpdesk@north.kestrel.example">helpdesk@north.kestrel.example</a>
+        </div>
+      </div>
+      <div className="border-t border-line">
+        <p className="mx-auto max-w-6xl px-4 py-4 text-[13px] text-ink-3">
+          © {new Date().getFullYear()} CampusAssist. Kestrel University and its notices are fictional demo data, built for the Chubb &ldquo;The Unforeseen&rdquo; AI Case Competition.
+        </p>
+      </div>
+    </footer>
+  );
+}

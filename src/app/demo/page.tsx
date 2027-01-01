@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Brand } from "@/components/shell/Brand";
 
 export const metadata: Metadata = { title: "Demo: student and chaos panel side by side" };
 
@@ -10,10 +11,9 @@ export const metadata: Metadata = { title: "Demo: student and chaos panel side b
 export default function DemoPage() {
   return (
     <div className="min-h-dvh bg-paper">
-      <header className="border-b border-line px-4 py-3" style={{ borderTop: "3px solid #0f5e63" }}>
-        <div className="mx-auto flex max-w-[1400px] flex-wrap items-baseline gap-x-3">
-          <Link href="/" className="font-semibold tracking-tight">CampusAssist</Link>
-          <span className="text-sm text-ink-3">Demo · North campus (sandbox)</span>
+      <header className="border-b border-line bg-surface px-4 py-3">
+        <div className="mx-auto flex max-w-[1400px] flex-wrap items-center gap-x-4 gap-y-2">
+          <Brand sub="Split view · North Campus sandbox" />
           <span className="ml-auto text-sm text-ink-2">Flip a switch on the right, then ask on the left. Only this browser is affected, for 10 minutes.</span>
         </div>
       </header>

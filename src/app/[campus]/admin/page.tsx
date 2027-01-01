@@ -40,14 +40,14 @@ export default async function AdminPage({ params, searchParams }: { params: Prom
 
   // Visitors (e.g. the /demo split view) may use the chaos panel on the demo campus: it only affects their own session.
   if (!who.ok) {
-    if (panel !== "chaos" || !campus.isDemo) redirect(`/?signin=${who.reason}&campus=${slug}`);
+    if (panel !== "chaos" || !campus.isDemo) redirect(`/signin?reason=${who.reason}`);
     return (
       <div className="min-h-dvh">
-        <Header campusName={campus.name} accent={campus.accent} area="Chaos panel" />
+        <Header campusName={`${campus.shortName} Campus`} accent={campus.accent} area="Chaos panel" />
         <main className="mx-auto max-w-3xl px-4 py-5">
           <h1 className="mb-3 text-xl font-semibold">Simulate failures</h1>
           <ChaosPanel campus={slug} campusName={campus.shortName} isDemo={campus.isDemo} labels={labels} initial={sid ? await listChaos(campus.id, sid) : []} canResetDemo={false} />
-          <p className="mt-4 text-sm text-ink-3">Sign in as the campus admin on the home page for health, audit and the isolation test.</p>
+          <p className="mt-4 text-sm text-ink-3">Campus admins can <a className="text-accent underline-offset-2 hover:underline" href="/signin">sign in</a> for health, audit and the isolation test.</p>
         </main>
       </div>
     );
@@ -59,11 +59,11 @@ export default async function AdminPage({ params, searchParams }: { params: Prom
   return (
     <div className="min-h-dvh">
       <Header
-        campusName={campus.name}
+        campusName={`${campus.shortName} Campus`}
         accent={campus.accent}
         area="Admin"
         who={who.viewer.name}
-        nav={[...PANELS.map((p) => ({ href: `/${slug}/admin?panel=${p.key}`, label: p.label, active: p.key === panel })), { href: `/${slug}/staff/docs`, label: "Documents" }]}
+        nav={[...PANELS.map((p) => ({ href: `/${slug}/admin?panel=${p.key}`, label: p.label, active: p.key === panel })), { href: `/${slug}/staff/docs`, label: "Documents" }, ...(campus.isDemo ? [{ href: "/demo", label: "Split view" }] : [])]}
         right={
           <form action={signOut}>
             <Button type="submit" variant="ghost" size="sm">

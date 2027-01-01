@@ -12,7 +12,7 @@ export function DocsHeader({ campus, viewerName, isAdmin }: { campus: Campus; vi
   ];
   return (
     <Header
-      campusName={campus.name}
+      campusName={`${campus.shortName} Campus`}
       accent={campus.accent}
       area="Documents"
       who={viewerName}

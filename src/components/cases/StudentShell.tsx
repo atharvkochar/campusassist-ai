@@ -6,7 +6,7 @@ export function StudentShell({ campus, active, children }: { campus: Campus; act
   return (
     <div className="min-h-dvh" style={{ "--accent": campus.accent } as CSSProperties}>
       <Header
-        campusName={campus.name}
+        campusName={`${campus.shortName} Campus`}
         accent={campus.accent}
         area="Student"
         nav={[

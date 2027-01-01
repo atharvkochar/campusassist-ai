@@ -38,7 +38,7 @@ export async function getViewer(): Promise<Viewer | null> {
  */
 export async function requireRole(campusSlug: string, roles: Role[]): Promise<{ viewer: Viewer; campus: Campus; memberships: Membership[] }> {
   const res = await viewerFor(campusSlug, roles);
-  if (!res.ok) redirect(`/?signin=${res.reason}&campus=${campusSlug}`);
+  if (!res.ok) redirect(`/signin?reason=${res.reason}`);
   return res;
 }
 

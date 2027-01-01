@@ -5,52 +5,57 @@
  * Status colours always come with an icon and a word; colour is never the only signal.
  */
 :root {
-  --paper: #fafaf7;
+  --paper: #f5f7fb;
   --surface: #ffffff;
-  --sunk: #f2f1ec;
-  --ink: #1b1f24;
-  --ink-2: #4a5159;
-  --ink-3: #6b7280;
-  --line: #e3e1da;
-  --line-2: #d2d0c7;
-  --accent: #0f5e63;
+  --sunk: #edf1f7;
+  --ink: #0d1626;
+  --ink-2: #3b4658;
+  --ink-3: #5c6879;
+  --line: #e0e6ef;
+  --line-2: #c9d2df;
+  --accent: #1f54dd;
   --accent-ink: #ffffff;
-  --accent-soft: #e6f0f0;
-  --ok: #2e6b3f;
-  --ok-soft: #e8f2ea;
-  --warn: #7a4f00;
-  --warn-soft: #fff4db;
-  --warn-line: #ecd39a;
-  --info: #2f4a6d;
-  --info-soft: #eef2f8;
-  --info-line: #cdd7e6;
-  --danger: #a4262c;
-  --danger-soft: #fbeceb;
-  --focus: #1d6fd6;
+  --accent-soft: color-mix(in srgb, var(--accent) 9%, var(--surface));
+  --accent-line: color-mix(in srgb, var(--accent) 28%, var(--surface));
+  --ok: #18794e;
+  --ok-soft: #e6f6ee;
+  --warn: #8a5100;
+  --warn-soft: #fff3d6;
+  --warn-line: #f2cf85;
+  --info: #25478a;
+  --info-soft: #ebf1fd;
+  --info-line: #c6d5f3;
+  --danger: #b42318;
+  --danger-soft: #fdecea;
+  --focus: #1f54dd;
+  --shadow: 0 1px 2px rgb(13 22 38 / 0.06), 0 4px 16px -6px rgb(13 22 38 / 0.10);
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --paper: #14171a;
-    --surface: #1b1f23;
-    --sunk: #101315;
-    --ink: #e9e7e1;
-    --ink-2: #b9b6ad;
-    --ink-3: #8f8c85;
-    --line: #2c3136;
-    --line-2: #3a4046;
-    --accent-soft: #1d2d2e;
-    --ok: #7cc48f;
-    --ok-soft: #1a2a1f;
-    --warn: #f0c36a;
-    --warn-soft: #2d2513;
-    --warn-line: #5a4719;
-    --info: #a9c1e4;
-    --info-soft: #1b2431;
-    --info-line: #33445c;
-    --danger: #f09b9b;
-    --danger-soft: #331b1c;
+    --paper: #0c111a;
+    --surface: #131a25;
+    --sunk: #0a0e15;
+    --ink: #eef2f8;
+    --ink-2: #b6c0cf;
+    --ink-3: #8a96a8;
+    --line: #232c3a;
+    --line-2: #334054;
+    --accent-soft: color-mix(in srgb, var(--accent) 18%, var(--surface));
+    --accent-line: color-mix(in srgb, var(--accent) 45%, var(--surface));
+    --ok: #5fd39a;
+    --ok-soft: #10261c;
+    --warn: #f5c15c;
+    --warn-soft: #2a2110;
+    --warn-line: #5c4615;
+    --info: #9dbaf5;
+    --info-soft: #142038;
+    --info-line: #2b3f66;
+    --danger: #ff9b90;
+    --danger-soft: #35171a;
+    --focus: #7aa2ff;
+    --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 6px 20px -8px rgb(0 0 0 / 0.5);
     color-scheme: dark;
   }
 }
@@ -67,6 +72,7 @@
   --color-accent: var(--accent);
   --color-accent-ink: var(--accent-ink);
   --color-accent-soft: var(--accent-soft);
+  --color-accent-line: var(--accent-line);
   --color-ok: var(--ok);
   --color-ok-soft: var(--ok-soft);
   --color-warn: var(--warn);
@@ -77,7 +83,7 @@
   --color-info-line: var(--info-line);
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
-  --font-sans: system-ui, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Devanagari", "Helvetica Neue", Arial, sans-serif;
+  --font-sans: var(--font-public), system-ui, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Devanagari", "Helvetica Neue", Arial, sans-serif;
   --font-mono: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
 }
 
@@ -88,6 +94,10 @@ body {
   color: var(--ink);
   font-family: var(--font-sans);
   -webkit-text-size-adjust: 100%;
+}
+
+html {
+  overflow-x: clip;
 }
 
 body {
@@ -132,6 +142,40 @@ body {
 }
 .ca-sheet {
   animation: ca-sheet-up 180ms ease-out both;
+}
+
+/* staggered entrance: set --i on each child (0,1,2…) */
+@keyframes ca-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.ca-rise {
+  animation: ca-rise 480ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+
+/* press feedback for anything button-like */
+.ca-press {
+  transition: transform 120ms ease-out, background-color 150ms ease-out, border-color 150ms ease-out, box-shadow 150ms ease-out;
+}
+.ca-press:active {
+  transform: scale(0.98);
+}
+.ca-nudge svg:last-child {
+  transition: transform 160ms ease-out;
+}
+.ca-nudge:hover svg:last-child {
+  transform: translateX(3px);
+}
+
+.shadow-card {
+  box-shadow: var(--shadow);
 }
 
 @media (prefers-reduced-motion: reduce) {

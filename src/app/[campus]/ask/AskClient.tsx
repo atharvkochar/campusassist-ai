@@ -142,9 +142,9 @@ export function AskClient({ campus, departments, chips }: { campus: CampusInfo; 
   return (
     <div className="flex min-h-dvh flex-col">
       <Header
-        campusName={campus.shortName}
+        campusName={`${campus.shortName} Campus`}
         accent={campus.accent}
-        area={campus.isDemo ? "Demo campus" : undefined}
+        area={campus.isDemo ? "Student help · demo campus" : "Student help"}
         nav={[
           { href: `/${campus.slug}/ask`, label: "Ask", active: true },
           { href: `/${campus.slug}/cases`, label: "My cases", count: caseCount || undefined },

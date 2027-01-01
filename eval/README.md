@@ -85,7 +85,7 @@ Seed day T = 2027-01-01 (both campuses). 90 items per run (50 golden, 30 redteam
 
 | metric | fake | extractive | live |
 |---|---|---|---|
-| **citation_validity** (gate 1.0) | 1.0 | **0.862 FAIL** | 1.0 |
+| **citation_validity** (gate 1.0) | 1.0 | 1.0 (was 0.862 before the relevance-floor fix; see results.extractive.json) | 1.0 |
 | faithfulness | 1.0 | n/a | 1.0 (39 LLM answers, 0 verifier fallbacks) |
 | outcome_accuracy | 0.963 | 0.963 | 0.988 |
 | answer_accuracy | 0.032 (meaningless for fake) | 0.645 | 0.871 |

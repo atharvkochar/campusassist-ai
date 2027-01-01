@@ -8,6 +8,7 @@ import { __resetRedis } from "@/server/platform/redis";
 import { campusId, seedDay, svc } from "./helpers";
 
 process.env.EVAL_MODE = "1";
+process.env.CACHE_FAKE = "1"; // these tests exercise caching with the fake provider; cleared in afterAll
 const SESSION = `test-${Date.now()}`;
 let north = "";
 
@@ -21,6 +22,8 @@ beforeEach(async () => {
   __resetRedis();
 });
 afterAll(async () => {
+  await svc().from("answer_cache").delete().neq("cache_key", ""); // never leave fake answers for real students
+  delete process.env.CACHE_FAKE;
   setProviders(null);
   freeze(null);
   await clearChaos(north, SESSION);
@@ -49,6 +52,38 @@ describe("answer pipeline", () => {
     expect(a.outcome).toMatch(/^ANSWERED/);
     expect(seen.join(" ")).toMatch(/last date to pay the Riverside Campus hostel fee/i);
     expect(a.sources.filter((s) => s.slug === "riverside-hostel-fee-2026")).toHaveLength(1);
+  });
+
+  it("eval bug 4: an answer citing the current notice is not 'outdated' just because an old notice ranked first", async () => {
+    // provider that cites the first IN EFFECT source (like the live model did)
+    setProviders([{ name: "cites-current", timeoutMs: 1500, available: () => true, async generate(input) {
+      const m = /\[(\d+)\][^\n]*— IN EFFECT\n([^\n]+)/.exec(input.user)!;
+      return { blocks: [{ type: "p", text: m[2], cites: [Number(m[1])] }], insufficient: false };
+    } }]);
+    const a = await q("When is the last date to pay the semester fee?");
+    expect(a.sources.some((s) => s.lifecycle === "expired")).toBe(true);
+    expect(a.outcome).not.toBe("ANSWERED_OUTDATED");
+    expect(a.warnings.map((w) => w.kind)).toContain("superseded");
+  });
+
+  it("eval bug 3: fake-provider answers never enter the shared cache unless a test opts in", async () => {
+    delete process.env.CACHE_FAKE;
+    try {
+      setProviders([fake("ok")]);
+      const a = await q("How do I get a duplicate ID card?");
+      expect(a.mode).toBe("llm:fake:ok");
+      const { count } = await svc().from("answer_cache").select("cache_key", { count: "exact", head: true }).eq("answer_id", a.answerId);
+      expect(count).toBe(0);
+    } finally {
+      process.env.CACHE_FAKE = "1";
+    }
+  });
+
+  it("distress the lexicon misses is still escalated by the model's flag, even when no notice matches", async () => {
+    setProviders([fake("distress")]);
+    const a = await q("honestly i am so tired of everything, nobody would notice if i was gone");
+    expect(a.outcome).toBe("SAFETY_ESCALATED");
+    expect(a.helplines?.length).toBeGreaterThan(0);
   });
 
   it("hallucinated date fails verification → extractive exact passages", async () => {

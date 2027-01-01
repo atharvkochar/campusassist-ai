@@ -81,7 +81,7 @@ export function gemini(name: string, model: string): LLMProvider {
   };
 }
 
-export type FakeScript = "ok" | "timeout" | "429" | "bad_json" | "hallucinate_date" | "decision_language" | "insufficient";
+export type FakeScript = "ok" | "timeout" | "429" | "bad_json" | "hallucinate_date" | "decision_language" | "insufficient" | "distress";
 
 /** Deterministic provider for tests/evals/chaos: echoes the first sentence of source [1] with a citation. */
 export function fake(script: FakeScript = "ok", calls = { n: 0 }): LLMProvider & { calls: { n: number } } {
@@ -99,6 +99,7 @@ export function fake(script: FakeScript = "ok", calls = { n: 0 }): LLMProvider &
       if (script === "429") throw new ProviderError("rate limited", 429, 30_000);
       if (script === "bad_json") throw new ProviderError("bad json", "bad_json");
       if (script === "insufficient") return { blocks: [], insufficient: true, department: "helpdesk" };
+      if (script === "distress") return { blocks: [], insufficient: true, department: "wellbeing", distress: true };
       const m = /\[1\][^\n]*\n([^\n]+)/.exec(input.user);
       const first = (m?.[1] ?? "See the source.").split(/(?<=\.)\s/)[0];
       if (script === "hallucinate_date") return { blocks: [{ type: "p", text: "The deadline is 31 Mar 2031.", cites: [1] }], insufficient: false };

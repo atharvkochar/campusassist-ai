@@ -50,3 +50,4 @@ next-env.d.ts
 
 .shot.mjs
 .probe.mjs
+.probe-llm.ts

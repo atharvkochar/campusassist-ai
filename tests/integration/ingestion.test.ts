@@ -8,6 +8,7 @@ import { __resetRedis } from "@/server/platform/redis";
 import { campusId, seedDay, svc } from "./helpers";
 
 process.env.EVAL_MODE = "1";
+process.env.CACHE_FAKE = "1"; // the invalidation test needs a cached (fake) answer; cleared in afterAll
 const MARK = "KU/FIN/2027/ITEST";
 const SESSION = `ingest-test-${Date.now()}`;
 let north = "";
@@ -47,6 +48,8 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
+  await svc().from("answer_cache").delete().neq("cache_key", "");
+  delete process.env.CACHE_FAKE;
   await cleanup();
   setProviders(null);
   freeze(null);

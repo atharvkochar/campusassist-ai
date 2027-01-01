@@ -5,6 +5,8 @@ export type LlmJson = {
   blocks: LlmBlock[];
   insufficient: boolean;
   department?: string;
+  /** second safety net behind the deterministic crisis lexicon */
+  distress?: boolean;
 };
 
 export type PromptSource = {

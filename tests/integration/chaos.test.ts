@@ -21,6 +21,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
+  await svc().from("answer_cache").delete().neq("cache_key", "");
   await Promise.all([clearChaos(north, A), clearChaos(north, B), clearChaos(riverside, A)]);
   setProviders(null);
   freeze(null);

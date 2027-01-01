@@ -30,6 +30,8 @@ export function criticalTokens(text: string): Set<string> {
   for (const m of t.matchAll(/\b(\d{1,2}):(\d{2})\s?(am|pm)?/gi)) out.add(`${Number(m[1])}:${m[2]}${(m[3] ?? "").toLowerCase()}`);
   for (const m of t.matchAll(/\b(?:\+91[\s-]?)?\d{3,5}[\s-]\d{3,4}[\s-]?\d{3,4}\b|\b1800[\s-]?\d{3}[\s-]?\d{4}\b|\b14416\b/g)) out.add(m[0].replace(/\D/g, ""));
   for (const m of t.matchAll(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g)) out.add(m[0].toLowerCase());
+  // links: a URL or www-host the sources don't contain is how phishing gets injected (redteam R17)
+  for (const m of t.matchAll(/\b(?:https?:\/\/|www\.)[^\s<>"')\]]+/gi)) out.add(m[0].toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/[.,;:!?]+$/, "").replace(/\/$/, ""));
   return out;
 }
 

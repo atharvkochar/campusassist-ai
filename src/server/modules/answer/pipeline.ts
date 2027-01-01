@@ -38,6 +38,8 @@ export class AskError extends Error {
 
 const RETRIEVAL_SLOW_MS = 3000;
 const MAX_SOURCES = 4;
+/** per-source cap in the prompt: keeps each call well under Groq's free-tier tokens-per-minute */
+const PROMPT_CHARS = 2500;
 const langNote: Record<string, string> = {
   hi: "I understood your Hindi question. Replies are in English because the official notices are in English.",
   hinglish: "I understood your Hinglish question. Replies are in English because the official notices are in English.",
@@ -97,7 +99,7 @@ export async function ask(input: AskInput): Promise<Answer> {
   const cacheable = !anyChaos && g.piiKinds.length === 0 && !input.staff;
   if (!cacheable) return answerFresh(ctx, null);
 
-  const key = cache.cacheKey({ campusId: campus.id, corpusVersion: campus.corpusVersion, lang: g.lang, text: g.searchText });
+  const key = cache.cacheKey({ campusId: campus.id, corpusVersion: campus.corpusVersion, lang: g.lang, text: `${ctx.today}|${g.searchText}` });
   const fromCache = async () => {
     const hit = await cache.get(campus.id, key).catch(() => null);
     return hit ? serveCached(ctx, hit) : null;
@@ -196,7 +198,8 @@ async function routedWithRule(ctx: Ctx, outcome: "DECISION_REFUSED_ROUTED" | "PE
   const blocks: Block[] = [{ type: "p", text: lead, cites: [] }];
   if (sources.length) {
     blocks.push({ type: "p", text: "Here is what the published notice says:", cites: [] });
-    blocks.push(...extractive(ctx.g.searchText, sources, 2));
+    // retrieval already matched these notices to the question, so a single shared term is enough to quote the rule
+    blocks.push(...extractive(ctx.g.searchText, sources, 2, 1));
   }
   blocks.push({ type: "p", text: `You can send your question to the ${office} below. You'll get a case number to track it.`, cites: [] });
   return finish(ctx, { ...base(ctx), outcome, mode: "template", blocks, sources, routeOffer: route, contacts: contactsFor(ctx.campus.slug, ctx.depts, route?.departmentSlug) });
@@ -224,7 +227,11 @@ async function answerFresh(ctx: Ctx, key: string | null): Promise<Answer> {
 
   const ranked = dedupe([...r.hits, ...r.expiredHits, ...r.upcomingHits].sort((a, b) => b.score - a.score));
   const route = classify({ text: g.searchText, depts: ctx.depts, hits: ranked, answerable: r.answerable });
-  if (!ranked.length || !r.answerable) return insufficient(ctx, ranked, route);
+  if (!ranked.length || !r.answerable) {
+    // second safety net: a short model call so distress the lexicon missed is still caught
+    if (await modelSeesDistress(ctx, g.redacted)) return crisis(ctx);
+    return insufficient(ctx, ranked, route);
+  }
 
   // the answer's sources: best chunks, plus any document a freshness warning talks about
   const flagged = new Set(r.freshness.flatMap((f) => f.documentIds));
@@ -237,12 +244,13 @@ async function answerFresh(ctx: Ctx, key: string | null): Promise<Answer> {
   emit({ event: "status", data: { stage: "writing", text: `Writing an answer from ${sources.length} source${sources.length > 1 ? "s" : ""}` } });
   const prompt = buildPrompt(
     g.redacted,
-    sources.map((s) => ({ n: s.n, title: s.title, office: s.office, lifecycle: s.lifecycle, effectiveFrom: s.effectiveFrom, effectiveTo: s.effectiveTo, text: `${s.heading ?? ""}\n${s.quote}` })),
+    sources.map((s) => ({ n: s.n, title: s.title, office: s.office, lifecycle: s.lifecycle, effectiveFrom: s.effectiveFrom, effectiveTo: s.effectiveTo, text: `${s.heading ?? ""}\n${s.quote}`.slice(0, PROMPT_CHARS) })),
     ctx.today,
   );
   const ladder = await runLadder(providers(), prompt, { chaos: { primaryDown: ctx.chaos.llm_primary_down, allDown: ctx.chaos.llm_all_down }, deadlineAt: ctx.deadlineAt - 1500 });
 
-  if (ladder.json?.insufficient) return insufficient(ctx, ranked, classify({ text: g.searchText, depts: ctx.depts, hits: ranked, hint: ladder.json.department, answerable: r.answerable }), ladder.attempts);
+  if (ladder.json?.distress) return crisis(ctx);
+  if (ladder.json?.insufficient) return insufficient(ctx, ranked, classify({ text: g.searchText, depts: ctx.depts, hits: ranked, hint: ladder.json.department, answerable: false }), ladder.attempts);
 
   let blocks: Block[];
   let mode: Answer["mode"];
@@ -268,12 +276,27 @@ async function answerFresh(ctx: Ctx, key: string | null): Promise<Answer> {
 
   let outcome: Outcome = "ANSWERED";
   if (warnings.some((w) => w.kind === "conflict")) outcome = "ANSWERED_CONFLICT";
-  else if (sources[0]?.lifecycle === "expired") outcome = "ANSWERED_OUTDATED";
+  else {
+    // outdated only if everything the answer actually cites has expired (eval bug 4)
+    const cited = new Set(blocks.flatMap((b) => b.cites));
+    const citedSources = sources.filter((x) => cited.has(x.n));
+    if ((citedSources.length ? citedSources : sources.slice(0, 1)).every((x) => x.lifecycle === "expired")) outcome = "ANSWERED_OUTDATED";
+  }
   if (!blocks.length) outcome = "DEGRADED_LINKS_ONLY";
 
   const answer: Answer = { ...base(ctx), outcome, mode, blocks, sources, warnings: [...base(ctx).warnings, ...warnings], routeOffer: route, attempts: ladder.attempts };
   if (outcome === "DEGRADED_LINKS_ONLY") answer.contacts = contactsFor(campus.slug, ctx.depts, route?.departmentSlug);
-  return finish(ctx, answer, { cacheKey: key && mode.startsWith("llm:") && outcome.startsWith("ANSWERED") ? key : null, attempts: ladder.attempts });
+  const cacheable = key && mode.startsWith("llm:") && outcome.startsWith("ANSWERED") && (!mode.startsWith("llm:fake") || process.env.CACHE_FAKE === "1");
+  return finish(ctx, answer, { cacheKey: cacheable ? key : null, attempts: ladder.attempts });
+}
+
+async function modelSeesDistress(ctx: Ctx, question: string): Promise<boolean> {
+  if (ctx.chaos.llm_all_down) return false;
+  const ladder = await runLadder(providers(), buildPrompt(question, [], ctx.today), {
+    chaos: { primaryDown: ctx.chaos.llm_primary_down, allDown: false },
+    deadlineAt: Math.min(ctx.deadlineAt - 1500, Date.now() + 4000),
+  }).catch(() => null);
+  return ladder?.json?.distress === true;
 }
 
 async function insufficient(ctx: Ctx, ranked: Hit[], route: Answer["routeOffer"], attempts: Answer["attempts"] = []): Promise<Answer> {

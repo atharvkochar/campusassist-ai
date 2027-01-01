@@ -1,0 +1,58 @@
+[
+  {
+    "slug": "finance",
+    "name": "Finance Office",
+    "default": false,
+    "sla_hours": 24,
+    "keywords": ["fee", "fees", "tuition", "payment", "paid", "unpaid", "receipt", "late fine", "late fee", "challan", "refund", "fees kab", "fee bharna", "paisa kat gaya", "paise", "portal shows unpaid", "instalment", "installment"]
+  },
+  {
+    "slug": "hostel",
+    "name": "Hostel Office",
+    "default": false,
+    "sla_hours": 12,
+    "keywords": ["hostel", "room", "warden", "roommate", "room change", "allotment", "mess", "ac not working", "fan", "plumbing", "maintenance", "caution deposit", "checkout", "kamra", "hostel ka form", "room badalna"]
+  },
+  {
+    "slug": "scholarship",
+    "name": "Scholarship Cell",
+    "default": false,
+    "sla_hours": 48,
+    "keywords": ["scholarship", "merit", "need-based", "financial aid", "income certificate", "cgpa", "stipend", "scholarship amount", "not credited", "chhatravritti", "vazifa", "scholarship kab milegi", "scholarship form", "nb-1", "fee concession"]
+  },
+  {
+    "slug": "examinations",
+    "name": "Examination Cell",
+    "default": false,
+    "sla_hours": 24,
+    "keywords": ["exam", "exams", "marksheet", "transcript", "result", "results", "re-exam", "supplementary", "backlog", "reval", "revaluation", "hall ticket", "admit card", "grade card", "name galat", "pariksha", "exam form", "ex-7"]
+  },
+  {
+    "slug": "academic",
+    "name": "Academic Office",
+    "default": false,
+    "sla_hours": 24,
+    "keywords": ["course registration", "registration", "elective", "add drop", "add/drop", "attendance", "condonation", "detained", "bonafide", "certificate", "credits", "faculty advisor", "hod", "attendance kam", "course change", "library"]
+  },
+  {
+    "slug": "transport",
+    "name": "Transport Office",
+    "default": false,
+    "sla_hours": 12,
+    "keywords": ["bus", "bus pass", "transport", "route", "shuttle", "pickup", "drop", "bus timing", "bus nahi aayi", "bus late", "pass nahi mila", "digital pass", "stop", "driver", "gaadi"]
+  },
+  {
+    "slug": "wellbeing",
+    "name": "Student Wellbeing Centre",
+    "default": false,
+    "sla_hours": 4,
+    "keywords": ["counsellor", "counselling", "counseling", "stress", "anxiety", "depressed", "lonely", "homesick", "mental health", "therapy", "tension", "pareshan", "akela", "stress ho raha", "ragging", "harassment"]
+  },
+  {
+    "slug": "helpdesk",
+    "name": "Student Helpdesk",
+    "default": true,
+    "sla_hours": 8,
+    "keywords": ["help", "helpdesk", "id card", "identity card", "lost card", "grievance", "complaint", "talk to a human", "contact", "who do i ask", "kisse baat karun", "koi insaan", "shikayat", "general query", "other"]
+  }
+]

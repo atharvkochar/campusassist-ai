@@ -1,0 +1,21 @@
+{
+  "campus": "riverside",
+  "departments": [
+    { "slug": "finance", "name": "Finance Office", "email": "finance@riverside.kestrel.example", "phone": "040-5550-2101", "room": "Admin Building, Room R-010", "hours": "Mon–Fri, 9:30 AM–5:00 PM" },
+    { "slug": "hostel", "name": "Hostel Office", "email": "hostel@riverside.kestrel.example", "phone": "040-5550-2102", "room": "Block RH-2, Ground Floor", "hours": "Mon–Sat, 9:00 AM–5:30 PM" },
+    { "slug": "scholarship", "name": "Scholarship Cell", "email": "scholarship@riverside.kestrel.example", "phone": "040-5550-2103", "room": "Admin Building, Room R-108", "hours": "Mon–Fri, 10:00 AM–4:00 PM" },
+    { "slug": "examinations", "name": "Examination Cell", "email": "exams@riverside.kestrel.example", "phone": "040-5550-2104", "room": "Academic Block B, Room B-011", "hours": "Mon–Fri, 9:30 AM–4:30 PM" },
+    { "slug": "academic", "name": "Academic Office", "email": "academic@riverside.kestrel.example", "phone": "040-5550-2105", "room": "Admin Building, Room R-204", "hours": "Mon–Fri, 9:30 AM–5:00 PM" },
+    { "slug": "transport", "name": "Transport Office", "email": "transport@riverside.kestrel.example", "phone": "040-5550-2106", "room": "Transport Bay, near Gate 2", "hours": "Mon–Sat, 8:00 AM–3:30 PM" },
+    { "slug": "wellbeing", "name": "Student Wellbeing Centre", "email": "wellbeing@riverside.kestrel.example", "phone": "040-5550-2107", "room": "Health and Wellbeing Centre, Room W-02", "hours": "Mon–Fri, 9:00 AM–6:00 PM" },
+    { "slug": "helpdesk", "name": "Student Helpdesk", "email": "helpdesk@riverside.kestrel.example", "phone": "040-5550-2100", "room": "Library Building, Ground Floor", "hours": "Mon–Sat, 9:00 AM–6:00 PM" }
+  ],
+  "helplines": [
+    { "name": "Campus counselling line", "number": "040-5550-2199", "note": "24×7, Riverside Student Wellbeing Centre" },
+    { "name": "Tele-MANAS", "number": "14416", "note": "National mental health helpline, 24×7, free; also 1-800-891-4416" },
+    { "name": "KIRAN", "number": "1800-599-0019", "note": "National mental health helpline, 24×7, free" },
+    { "name": "Emergency", "number": "112", "note": "National emergency number" },
+    { "name": "Campus security", "number": "040-5550-2000", "note": "24×7" },
+    { "name": "Anti-Ragging Helpline", "number": "1800-180-5522", "note": "National anti-ragging helpline, 24×7" }
+  ]
+}

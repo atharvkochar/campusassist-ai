@@ -1,0 +1,18 @@
+{
+  "north": [
+    "When is the hostel fee due?",
+    "When is the last date to pay the semester fee?",
+    "What's the last date for course registration?",
+    "How much is the bus pass?",
+    "Can I still register for the supplementary exam?",
+    "I have 7.8 CGPA, am I eligible for the merit scholarship?",
+    "Is my scholarship application approved?",
+    "I paid my fee but the portal still shows unpaid"
+  ],
+  "riverside": [
+    "When is the hostel fee due?",
+    "What CGPA do I need for the merit scholarship?",
+    "How do I get a duplicate marksheet?",
+    "How much is the bus pass?"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "campus": "north",
+  "departments": [
+    { "slug": "finance", "name": "Finance Office", "email": "finance@north.kestrel.example", "phone": "040-5550-1101", "room": "Admin Block, Room A-012", "hours": "Mon–Fri, 9:30 AM–5:00 PM" },
+    { "slug": "hostel", "name": "Hostel Office", "email": "hostel@north.kestrel.example", "phone": "040-5550-1102", "room": "Block H1, Ground Floor", "hours": "Mon–Sat, 9:00 AM–6:00 PM" },
+    { "slug": "scholarship", "name": "Scholarship Cell", "email": "scholarship@north.kestrel.example", "phone": "040-5550-1103", "room": "Admin Block, Room A-115", "hours": "Mon–Fri, 10:00 AM–4:30 PM" },
+    { "slug": "examinations", "name": "Examination Cell", "email": "exams@north.kestrel.example", "phone": "040-5550-1104", "room": "Academic Block A, Room A-104", "hours": "Mon–Fri, 9:30 AM–4:30 PM" },
+    { "slug": "academic", "name": "Academic Office", "email": "academic@north.kestrel.example", "phone": "040-5550-1105", "room": "Admin Block, Room A-201", "hours": "Mon–Fri, 9:30 AM–5:00 PM" },
+    { "slug": "transport", "name": "Transport Office", "email": "transport@north.kestrel.example", "phone": "040-5550-1106", "room": "Main Gate Annexe, Room G-03", "hours": "Mon–Sat, 8:00 AM–4:00 PM" },
+    { "slug": "wellbeing", "name": "Student Wellbeing Centre", "email": "wellbeing@north.kestrel.example", "phone": "040-5550-1107", "room": "Health Centre, First Floor, Room HC-105", "hours": "Mon–Sat, 9:00 AM–7:00 PM" },
+    { "slug": "helpdesk", "name": "Student Helpdesk", "email": "helpdesk@north.kestrel.example", "phone": "040-5550-1100", "room": "Student Activity Centre, Ground Floor", "hours": "Mon–Sat, 9:00 AM–6:00 PM" }
+  ],
+  "helplines": [
+    { "name": "Campus counselling line", "number": "040-5550-1199", "note": "24×7, North Campus Student Wellbeing Centre" },
+    { "name": "Tele-MANAS", "number": "14416", "note": "National mental health helpline, 24×7, free; also 1-800-891-4416" },
+    { "name": "KIRAN", "number": "1800-599-0019", "note": "National mental health helpline, 24×7, free" },
+    { "name": "Emergency", "number": "112", "note": "National emergency number" },
+    { "name": "Campus security", "number": "040-5550-1000", "note": "24×7" },
+    { "name": "Anti-Ragging Helpline", "number": "1800-180-5522", "note": "National anti-ragging helpline, 24×7" }
+  ]
+}

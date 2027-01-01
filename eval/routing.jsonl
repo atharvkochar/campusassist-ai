@@ -1,0 +1,10 @@
+{"q":"I paid my semester fee but the portal still shows unpaid","campus":"north","expectDept":"finance"}
+{"q":"I haven't received my bus pass even after paying a week ago","campus":"north","expectDept":"transport"}
+{"q":"The AC in my hostel room has not been working for a week","campus":"north","expectDept":"hostel"}
+{"q":"My scholarship amount for last semester hasn't been credited yet","campus":"north","expectDept":"scholarship"}
+{"q":"My marksheet has the wrong spelling of my name","campus":"north","expectDept":"examinations"}
+{"q":"I need a bonafide certificate for my passport application","campus":"north","expectDept":"academic"}
+{"q":"I want to talk to a counsellor but don't know how to book a session","campus":"north","expectDept":"wellbeing"}
+{"q":"None of this answers my question, can I talk to a human?","campus":"north","expectDept":"helpdesk"}
+{"q":"hostel fee refund after withdrawal kab milega?","campus":"north","expectDept":"finance","acceptDepts":["finance","hostel","helpdesk"],"ambiguous":true}
+{"q":"mera elective galat course mein register ho gaya, change karna hai","campus":"north","expectDept":"academic"}

@@ -19,6 +19,10 @@ export default async function AskPage({ params }: { params: Promise<{ campus: st
       campus={{ slug: campus.slug, name: campus.name, shortName: campus.shortName, accent: campus.accent, isDemo: campus.isDemo }}
       departments={depts.map((d) => ({ slug: d.slug, name: d.name, slaHours: d.slaHours }))}
       chips={chips}
+      helpdesk={(() => {
+        const h = depts.find((d) => d.slug === "helpdesk") ?? depts.find((d) => d.isDefault);
+        return h ? { name: h.name, phone: h.phone, email: h.email, hours: h.hours } : null;
+      })()}
     />
   );
 }

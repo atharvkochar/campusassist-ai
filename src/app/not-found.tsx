@@ -9,7 +9,7 @@ export default function NotFound() {
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="border-b border-line bg-surface/80">
-        <div className="mx-auto flex h-16 max-w-6xl items-center px-4">
+        <div className="mx-auto flex h-16 max-w-[1440px] items-center px-5 sm:px-8 xl:px-12">
           <Brand />
         </div>
       </header>

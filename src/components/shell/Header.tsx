@@ -12,10 +12,10 @@ export type NavItem = { href: string; label: string; active?: boolean; count?: n
 export function Header({ campusName, accent, area, nav = [], who, right }: { campusName: string; accent: string; area?: string; nav?: NavItem[]; who?: string; right?: React.ReactNode }) {
   const fold = nav.length > 2;
   return (
-    <header className="sticky top-0 z-30 border-b border-line bg-surface/90 backdrop-blur supports-[backdrop-filter]:bg-surface/75" style={{ ["--accent" as string]: accent }}>
-      <div className="mx-auto flex h-14 max-w-6xl items-center gap-2 px-4">
+    <header className="sticky top-0 z-30 border-b border-line bg-surface/90 backdrop-blur supports-[backdrop-filter]:bg-surface/75" data-campus style={{ ["--campus" as string]: accent }}>
+      <div className="mx-auto flex h-14 max-w-[1680px] items-center gap-2 px-4 lg:px-6 xl:px-10">
         <Link href="/" className="flex min-w-0 items-center gap-2.5 rounded-lg" aria-label={`CampusAssist home (${campusName})`}>
-          <Mark className="size-7" />
+          <Mark className="size-8" />
           <span className="flex min-w-0 flex-col leading-tight">
             <span className="truncate text-[15px] font-semibold tracking-tight">{campusName}</span>
             {area ? <span className="truncate text-[12px] text-ink-3">{area}</span> : null}

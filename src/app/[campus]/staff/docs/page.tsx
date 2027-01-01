@@ -35,7 +35,7 @@ export default async function DocsPage({ params, searchParams }: { params: Promi
   return (
     <div className="min-h-dvh">
       <DocsHeader campus={campus} viewerName={viewer.name} isAdmin={isAdmin} />
-      <main className="mx-auto max-w-6xl px-4 pt-5 pb-[max(2rem,env(safe-area-inset-bottom))]">
+      <main className="mx-auto max-w-[1680px] px-4 lg:px-6 xl:px-10 pt-5 pb-[max(2rem,env(safe-area-inset-bottom))]">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <h1 className="text-xl font-semibold">Documents</h1>
           <Link href={`/${slug}/staff/docs/new`} className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-accent px-4 text-[15px] font-medium text-accent-ink hover:brightness-110">

@@ -49,7 +49,7 @@ export default async function StaffInbox({ params, searchParams }: { params: Pro
   const now = clockNow().getTime();
 
   return (
-    <div className="min-h-dvh" style={{ "--accent": campus.accent } as CSSProperties}>
+    <div data-campus className="min-h-dvh" style={{ "--campus": campus.accent } as CSSProperties}>
       <AutoRefresh ms={10_000} />
       <Header
         campusName={`${campus.shortName} Campus`}
@@ -66,8 +66,8 @@ export default async function StaffInbox({ params, searchParams }: { params: Pro
         }
       />
 
-      <div className="mx-auto max-w-6xl px-4 pt-4 pb-[max(2rem,env(safe-area-inset-bottom))]">
-        <div className="md:grid md:grid-cols-[minmax(300px,380px)_1fr] md:gap-6">
+      <div className="mx-auto max-w-[1680px] px-4 lg:px-6 xl:px-10 pt-4 pb-[max(2rem,env(safe-area-inset-bottom))]">
+        <div className="md:grid md:grid-cols-[minmax(300px,380px)_1fr] xl:grid-cols-[440px_1fr] xl:gap-10 md:gap-6">
           {/* list: hidden on phones while a case is open */}
           <section aria-label="Cases" className={clsx("min-w-0", caseId && "hidden md:block")}>
             <nav aria-label="Case status" className="-mx-1 flex gap-1 overflow-x-auto pb-2">

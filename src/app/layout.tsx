@@ -1,8 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { Public_Sans } from "next/font/google";
+import { Instrument_Sans, Source_Serif_4 } from "next/font/google";
 import "./globals.css";
 
-const publicSans = Public_Sans({ subsets: ["latin"], variable: "--font-public", display: "swap" });
+const ui = Instrument_Sans({ subsets: ["latin"], variable: "--font-ui", display: "swap", axes: ["wdth"] });
+const notice = Source_Serif_4({ subsets: ["latin"], variable: "--font-notice", display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.PROD_URL ?? "https://campusassist-ai-theta.vercel.app"),
@@ -17,14 +18,14 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f5f7fb" },
-    { media: "(prefers-color-scheme: dark)", color: "#0c111a" },
+    { media: "(prefers-color-scheme: light)", color: "#f1f4f2" },
+    { media: "(prefers-color-scheme: dark)", color: "#0a1210" },
   ],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`h-full ${publicSans.variable}`}>
+    <html lang="en" className={`h-full ${ui.variable} ${notice.variable}`}>
       <body className="min-h-full antialiased">{children}</body>
     </html>
   );

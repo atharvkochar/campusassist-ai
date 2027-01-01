@@ -65,15 +65,17 @@ export function RouteSheet({ open, onOpenChange, campus, answer, departments }: 
     <Sheet open={open} onOpenChange={onOpenChange} title={sent ? "Sent to the office" : `Send this to the ${chosen?.name ?? "office"}`} description={sent ? undefined : "They'll see your question and the notices CampusAssist found, so you don't have to explain twice."}>
       {sent ? (
         <div className="space-y-4">
-          <p className="flex items-start gap-2 text-[15px]">
-            <CircleCheck className="mt-0.5 size-5 shrink-0 text-ok" aria-hidden />
+          <span className="ca-pulse ca-ring grid size-12 place-items-center rounded-full bg-ok-soft text-ok">
+            <CircleCheck className="size-6" aria-hidden />
+          </span>
+          <p className="text-[15.5px]" role="status">
             <span>
-              {sent.merged ? "You'd already asked this, so we added it to your open case" : `Sent to the ${sent.departmentName}`}. Your case number is <strong className="tabular">{sent.publicNo}</strong>.
+              {sent.merged ? "You'd already asked this, so we added it to your open case" : `Sent to the ${sent.departmentName}`}. Your case number is <strong className="tabular rounded bg-marker-soft px-1 text-marker-ink">{sent.publicNo}</strong>.
             </span>
           </p>
           <p className="text-sm text-ink-2">They usually reply {slaText(chosen?.slaHours ?? 48)}. The reply will appear on the case page.</p>
           <div className="flex gap-2">
-            <Link href={`/${campus}/cases/${sent.id}`} className="inline-flex min-h-11 items-center rounded-lg bg-accent px-4 font-medium text-accent-ink">
+            <Link href={`/${campus}/cases/${sent.id}`} className="ca-press inline-flex min-h-11 items-center rounded-lg bg-accent px-4 font-medium text-accent-ink hover:bg-accent-strong">
               Track this case
             </Link>
             <Button onClick={() => onOpenChange(false)}>Back to answers</Button>

@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { Link2, Mail, MapPin, Phone, Send, ThumbsDown, ThumbsUp } from "lucide-react";
+import { Check, Link2, Mail, MapPin, Phone, Send, ThumbsDown, ThumbsUp } from "lucide-react";
 import type { Answer } from "@/server/modules/answer/contract";
 import { Button, Chip } from "@/components/ui/primitives";
 import { AnswerBlocks } from "./AnswerBlocks";
@@ -10,7 +10,7 @@ import { SourceRow } from "./SourceView";
 
 const ROUTE_FIRST = new Set(["DECISION_REFUSED_ROUTED", "PERSONAL_STATUS_ROUTED", "INSUFFICIENT_ROUTED", "ANSWERED_CONFLICT", "ANSWERED_OUTDATED", "DEGRADED_LINKS_ONLY"]);
 
-export function AnswerCard({ answer, onCite, activeCite, onRoute, onAsk, readOnly }: { answer: Answer; onCite: (n: number) => void; activeCite?: number | null; onRoute?: () => void; onAsk?: (q: string) => void; readOnly?: boolean }) {
+export function AnswerCard({ answer, onCite, activeCite, onRoute, onAsk, readOnly, sidePanel }: { answer: Answer; onCite: (n: number) => void; activeCite?: number | null; onRoute?: () => void; onAsk?: (q: string) => void; readOnly?: boolean; sidePanel?: boolean }) {
   const [vote, setVote] = useState<boolean | null>(null);
   const [copied, setCopied] = useState(false);
   const a = answer;
@@ -33,7 +33,7 @@ export function AnswerCard({ answer, onCite, activeCite, onRoute, onAsk, readOnl
   }
 
   return (
-    <article className="ca-enter rounded-xl border border-line bg-surface shadow-[0_1px_0_rgba(0,0,0,0.03)]" aria-label="Answer">
+    <article className="ca-wipe ca-sweep rounded-2xl border border-line bg-surface shadow-card" aria-label="Answer">
       <div className="space-y-3.5 px-4 pt-3.5 pb-4 sm:px-5">
         <TrustStrip answer={a} />
         <AnswerBlocks blocks={a.blocks} sources={a.sources} onCite={onCite} active={activeCite} />
@@ -101,7 +101,7 @@ export function AnswerCard({ answer, onCite, activeCite, onRoute, onAsk, readOnl
       </div>
 
       {a.sources.length ? (
-        <div className="border-t border-line px-2 py-2 sm:px-3">
+        <div className={`ca-stage border-t border-line px-2 py-2 sm:px-3 ${sidePanel ? "lg:hidden" : ""}`}>
           <p className="px-2 pt-1 pb-0.5 text-[12.5px] font-medium text-ink-3">{a.outcome === "INSUFFICIENT_ROUTED" ? "Closest notices found (they don't answer this)" : "Sources"}</p>
           {a.sources.map((s) => (
             <SourceRow key={s.n} s={s} onOpen={() => onCite(s.n)} active={activeCite === s.n} />
@@ -121,17 +121,20 @@ export function AnswerCard({ answer, onCite, activeCite, onRoute, onAsk, readOnl
             {a.outcome.startsWith("ANSWERED") ? (
               <>
                 <span className="mr-1 hidden text-[13px] text-ink-3 sm:inline">{vote === null ? "Helpful?" : "Thanks"}</span>
-                <button type="button" aria-label="Helpful" aria-pressed={vote === true} onClick={() => feedback(true)} className={`grid size-9 place-items-center rounded-lg hover:bg-sunk ${vote === true ? "text-accent" : "text-ink-3"}`}>
-                  <ThumbsUp className="size-4" />
+                <button type="button" aria-label="Helpful" aria-pressed={vote === true} onClick={() => feedback(true)} className={`ca-press grid size-9 cursor-pointer place-items-center rounded-lg hover:bg-sunk ${vote === true ? "ca-pulse ca-ring text-accent" : "text-ink-3"}`}>
+                  <ThumbsUp className="size-4" fill={vote === true ? "currentColor" : "none"} />
                 </button>
-                <button type="button" aria-label="Not helpful" aria-pressed={vote === false} onClick={() => feedback(false)} className={`grid size-9 place-items-center rounded-lg hover:bg-sunk ${vote === false ? "text-danger" : "text-ink-3"}`}>
-                  <ThumbsDown className="size-4" />
+                <button type="button" aria-label="Not helpful" aria-pressed={vote === false} onClick={() => feedback(false)} className={`ca-press grid size-9 cursor-pointer place-items-center rounded-lg hover:bg-sunk ${vote === false ? "ca-pulse text-danger" : "text-ink-3"}`}>
+                  <ThumbsDown className="size-4" fill={vote === false ? "currentColor" : "none"} />
                 </button>
               </>
             ) : null}
-            <button type="button" onClick={copyLink} className="inline-flex h-9 items-center gap-1.5 rounded-lg px-2 text-[13px] text-ink-3 hover:bg-sunk hover:text-ink">
-              <Link2 className="size-4" aria-hidden />
-              {copied ? "Link copied" : "Copy link"}
+            <button type="button" onClick={copyLink} className={`ca-press inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg px-2 text-[13px] hover:bg-sunk ${copied ? "text-ok" : "text-ink-3 hover:text-ink"}`}>
+              <span className={`ca-swap ${copied ? "ca-pulse" : ""}`} data-on={copied}>
+                <Link2 className="size-4" aria-hidden />
+                <Check className="size-4" aria-hidden />
+              </span>
+              <span aria-live="polite">{copied ? "Link copied" : "Copy link"}</span>
             </button>
           </div>
         </div>

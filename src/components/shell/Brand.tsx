@@ -1,13 +1,18 @@
 import Link from "next/link";
 import clsx from "clsx";
 
-/** Logo mark: a speech bubble with a tick. Inherits the campus accent where one is set. */
+/**
+ * Logo mark: a notice with a folded corner and a speech tail, one line marked with a highlighter.
+ * Squircle tile in the campus accent; the highlighter stays yellow everywhere.
+ */
 export function Mark({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 64 64" aria-hidden className={clsx("shrink-0", className)}>
-      <rect width="64" height="64" rx="14" fill="var(--accent)" />
-      <path d="M17 19h24a7 7 0 0 1 7 7v9a7 7 0 0 1-7 7H30l-9 8v-8h-4V19z" fill="var(--accent-ink)" />
-      <path d="M25 30.5l4.5 4.5L40 24.5" fill="none" stroke="var(--accent)" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M32 0C56.5 0 64 7.5 64 32S56.5 64 32 64 0 56.5 0 32 7.5 0 32 0Z" fill="var(--campus, #0a7558)" />
+      <path d="M19 15.5a3 3 0 0 1 3-3h15.5l7.5 7.5v24.5a3 3 0 0 1-3 3H29l-8 6.5v-6.5h-2z" fill="#fff" />
+      <path d="M37.5 12.5V20h7.5" fill="#cfe5dc" />
+      <rect x="22.5" y="29" width="19" height="7" rx="1.6" fill="#ffd64a" />
+      <path d="M24.5 24h11M24.5 32.5h13M24.5 41h8" stroke="#0e1d19" strokeWidth="2.6" strokeLinecap="round" opacity=".82" />
     </svg>
   );
 }
@@ -16,9 +21,9 @@ export function Mark({ className }: { className?: string }) {
 export function Brand({ sub, className }: { sub?: string; className?: string }) {
   return (
     <Link href="/" className={clsx("flex min-w-0 items-center gap-2.5 rounded-lg", className)} aria-label="CampusAssist home">
-      <Mark className="size-8" />
+      <Mark className="size-9" />
       <span className="flex min-w-0 flex-col leading-tight">
-        <span className="font-semibold tracking-tight">CampusAssist</span>
+        <span className="text-[17px] font-semibold tracking-[-0.01em] [font-stretch:92%]">CampusAssist</span>
         {sub ? <span className="truncate text-[13px] text-ink-3">{sub}</span> : null}
       </span>
     </Link>

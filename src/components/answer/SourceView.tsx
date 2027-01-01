@@ -15,7 +15,7 @@ export function LifecycleBadge({ s }: { s: Source }) {
 /** One row in the compact source list under an answer. */
 export function SourceRow({ s, onOpen, active }: { s: Source; onOpen: () => void; active?: boolean }) {
   return (
-    <button type="button" onClick={onOpen} className={`flex w-full gap-3 rounded-lg px-2 py-2 text-left hover:bg-sunk ${active ? "bg-accent-soft" : ""}`}>
+    <button type="button" onClick={onOpen} data-focus={active || undefined} className={`ca-press flex w-full cursor-pointer gap-3 rounded-lg px-2 py-2 text-left hover:bg-sunk ${active ? "bg-accent-soft" : ""}`}>
       <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded border border-line-2 bg-surface text-[12px] font-semibold text-accent tabular">{s.n}</span>
       <span className="min-w-0">
         <span className="block text-[14px] font-medium leading-snug text-ink">{s.title}</span>
@@ -57,7 +57,7 @@ export function SourceDetail({ s }: { s: Source }) {
       </dl>
       <figure>
         <figcaption className="mb-1.5 text-[13px] font-medium text-ink-2">The passage this answer used</figcaption>
-        <blockquote className="max-h-[45dvh] space-y-2 overflow-y-auto rounded-lg border-l-[3px] border-accent bg-sunk px-3.5 py-3 text-[14px] leading-relaxed text-ink">
+        <blockquote className="max-h-[45dvh] space-y-2.5 overflow-y-auto rounded-lg border-l-[3px] border-marker bg-sunk px-4 py-3.5 font-serif text-[15.5px] leading-[1.6] text-ink">
           <Passage text={s.quote} />
         </blockquote>
       </figure>

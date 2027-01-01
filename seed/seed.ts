@@ -25,7 +25,7 @@ const arg = (k: string) => {
 };
 
 const CAMPUSES = [
-  { slug: "north", name: "Kestrel University · North Campus", short_name: "North", accent: "#1f54dd", is_demo: true },
+  { slug: "north", name: "Kestrel University · North Campus", short_name: "North", accent: "#0a7558", is_demo: true },
   { slug: "riverside", name: "Kestrel University · Riverside Campus", short_name: "Riverside", accent: "#c2410c", is_demo: false },
 ];
 

@@ -6,7 +6,7 @@ const REPO = "https://github.com/atharvkochar/campusassist-ai";
 export function SiteFooter() {
   return (
     <footer className="border-t border-line bg-surface">
-      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 text-sm sm:grid-cols-3">
+      <div className="mx-auto grid max-w-[1440px] gap-8 px-5 py-10 sm:px-8 xl:px-12 text-sm sm:grid-cols-3">
         <div>
           <p className="font-semibold">CampusAssist</p>
           <p className="mt-2 text-ink-3">Answers from your university&apos;s approved notices, with the source for every line.</p>
@@ -24,7 +24,7 @@ export function SiteFooter() {
         </div>
       </div>
       <div className="border-t border-line">
-        <p className="mx-auto max-w-6xl px-4 py-4 text-[13px] text-ink-3">
+        <p className="mx-auto max-w-[1440px] px-5 py-4 sm:px-8 xl:px-12 text-[13px] text-ink-3">
           © {new Date().getFullYear()} CampusAssist. Kestrel University and its notices are fictional demo data, built for the Chubb &ldquo;The Unforeseen&rdquo; AI Case Competition.
         </p>
       </div>

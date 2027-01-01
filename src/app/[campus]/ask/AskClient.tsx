@@ -1,7 +1,8 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import Link from "next/link";
-import { ArrowUp, BookOpen, Loader2, RotateCcw, Square } from "lucide-react";
+import { ArrowLeftRight, ArrowUp, BookOpen, Loader2, Mail, Phone, RotateCcw, Square } from "lucide-react";
 import type { Answer, Source } from "@/server/modules/answer/contract";
 import { askStream, type Problem } from "@/lib/sse-client";
 import { piiHint } from "@/lib/format";
@@ -28,7 +29,9 @@ type Turn = {
 const CLIENT_TIMEOUT_MS = 30_000;
 const uid = () => (typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`);
 
-export function AskClient({ campus, departments, chips }: { campus: CampusInfo; departments: Dept[]; chips: string[] }) {
+type Helpdesk = { name: string; phone: string | null; email: string | null; hours: string | null } | null;
+
+export function AskClient({ campus, departments, chips, helpdesk }: { campus: CampusInfo; departments: Dept[]; chips: string[]; helpdesk: Helpdesk }) {
   const [turns, setTurns] = useState<Turn[]>([]);
   const [text, setText] = useState("");
   const [active, setActive] = useState<{ turn: string; n: number } | null>(null);
@@ -117,7 +120,11 @@ export function AskClient({ campus, departments, chips }: { campus: CampusInfo; 
       .slice(-3)
       .map((t) => t.question);
     const turn: Turn = { id: uid(), question, idem: uid(), status: "sending", startedAt: Date.now() };
-    setTurns((ts) => [...ts, turn]);
+    const add = () => setTurns((ts) => [...ts, turn]);
+    // first question: the composer glides from centre stage to the bottom (same element, never swapped)
+    const vt = (document as Document & { startViewTransition?: (cb: () => void) => unknown }).startViewTransition;
+    if (!turns.length && vt && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) vt.call(document, () => flushSync(add));
+    else add();
     if (!q) setText("");
     setTimeout(() => endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" }), 50);
     void run(turn, history);
@@ -136,8 +143,11 @@ export function AskClient({ campus, departments, chips }: { campus: CampusInfo; 
 
   const activeSource = active ? turns.find((t) => t.id === active.turn)?.sources?.find((s) => s.n === active.n) : undefined;
   const lastWithSources = [...turns].reverse().find((t) => t.sources?.length);
+  const panelTurn = (active && turns.find((t) => t.id === active.turn)) || lastWithSources;
   const hint = piiHint(text);
   const suggestions = [...new Set([...chips, ...topChips])].slice(0, 6);
+
+  const empty = turns.length === 0;
 
   return (
     <div className="flex min-h-dvh flex-col">
@@ -150,35 +160,70 @@ export function AskClient({ campus, departments, chips }: { campus: CampusInfo; 
           { href: `/${campus.slug}/cases`, label: "My cases", count: caseCount || undefined },
         ]}
         right={
-          <Link href="/" className="hidden rounded-lg px-2 py-2 text-sm text-ink-3 hover:bg-sunk hover:text-ink sm:inline">
+          <Link href="/" className="hidden rounded-lg px-2 py-2 text-sm text-ink-3 hover:bg-sunk hover:text-ink lg:inline xl:hidden">
             Switch campus
           </Link>
         }
       />
 
-      <div className="mx-auto grid w-full max-w-6xl flex-1 gap-8 px-4 lg:grid-cols-[minmax(0,1fr)_360px]">
-        <main className="flex min-w-0 flex-col">
-          <div className="flex-1 space-y-6 py-6">
-            {turns.length === 0 ? (
-              <section className="pt-4 sm:pt-10">
-                <h1 className="text-[26px] font-semibold leading-tight tracking-tight sm:text-[30px]">Ask about fees, hostel, exams, scholarships…</h1>
-                <p className="mt-2 max-w-xl text-[15.5px] text-ink-2">
+      <div className="mx-auto grid w-full max-w-[1680px] flex-1 gap-8 px-4 lg:grid-cols-[minmax(0,1fr)_340px] lg:px-6 xl:grid-cols-[260px_minmax(0,1fr)_380px] xl:gap-12 xl:px-10">
+        <aside className="sticky top-14 hidden h-[calc(100dvh-3.5rem)] flex-col gap-8 overflow-y-auto py-8 xl:flex" aria-label="Suggestions and help">
+          {suggestions.length ? (
+            <section>
+              <h2 className="px-3 text-[13px] font-medium text-ink-3">Try asking</h2>
+              <ul className="mt-2 grid gap-0.5">
+                {suggestions.map((q) => (
+                  <li key={q}>
+                    <button type="button" onClick={() => submit(q)} disabled={busy} className="ca-press w-full cursor-pointer rounded-lg px-3 py-2 text-left text-[14.5px] leading-snug text-ink-2 hover:bg-surface hover:text-ink disabled:opacity-50">
+                      {q}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+          {helpdesk ? (
+            <section className="mt-auto rounded-xl border border-line bg-surface p-4 text-[14px]">
+              <h2 className="font-medium">Prefer a person?</h2>
+              <p className="mt-0.5 text-ink-3">{helpdesk.name}{helpdesk.hours ? `, ${helpdesk.hours}` : ""}</p>
+              <div className="mt-3 grid gap-1.5">
+                {helpdesk.phone ? (
+                  <a href={`tel:${helpdesk.phone.replace(/[^\d+]/g, "")}`} className="inline-flex w-fit items-center gap-2 text-accent hover:underline">
+                    <Phone className="size-4" aria-hidden /> {helpdesk.phone}
+                  </a>
+                ) : null}
+                {helpdesk.email ? (
+                  <a href={`mailto:${helpdesk.email}`} title={helpdesk.email} className="inline-flex w-fit items-center gap-2 text-accent hover:underline">
+                    <Mail className="size-4 shrink-0" aria-hidden /> Email the helpdesk
+                  </a>
+                ) : null}
+              </div>
+            </section>
+          ) : null}
+          <Link href="/" className="-mt-4 inline-flex items-center gap-2 px-1 text-[14px] text-ink-3 hover:text-ink">
+            <ArrowLeftRight className="size-4" aria-hidden /> Switch campus
+          </Link>
+        </aside>
+
+        <main className="mx-auto flex w-full min-w-0 max-w-[800px] flex-col">
+          <div className={`order-1 space-y-6 py-6 ${empty ? "flex-1 lg:flex-none lg:pt-[14vh]" : "flex-1"}`}>
+            {empty ? (
+              <section className="pt-4 sm:pt-10 lg:pt-0">
+                <h1 className="text-[28px] font-semibold leading-[1.08] tracking-[-0.02em] [font-stretch:90%] sm:text-[40px]">
+                  <span className="ca-line">
+                    <span>Ask about fees, hostel, exams, scholarships…</span>
+                  </span>
+                </h1>
+                <p className="ca-rise mt-3 max-w-[60ch] text-[16px] leading-relaxed text-ink-2" style={{ ["--i" as string]: 3 }}>
                   Answers come only from approved notices of {campus.name}, with the source for every line. If the notices don&apos;t cover it, your question goes to the right office.
                 </p>
-                <div className="mt-6 flex flex-wrap gap-2">
-                  {suggestions.map((q) => (
-                    <Chip key={q} onClick={() => submit(q)}>
-                      {q}
-                    </Chip>
-                  ))}
-                </div>
               </section>
             ) : null}
 
             {turns.map((t) => (
               <div key={t.id} className="space-y-3">
                 <div className="flex justify-end">
-                  <p className="max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-br-md bg-accent px-4 py-2.5 text-[15px] text-accent-ink">{t.answer?.question ?? t.question}</p>
+                  <p className="max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-br-md bg-accent px-4 py-2.5 text-[15.5px] text-accent-ink">{t.answer?.question ?? t.question}</p>
                 </div>
                 <TurnBody
                   t={t}
@@ -194,13 +239,26 @@ export function AskClient({ campus, departments, chips }: { campus: CampusInfo; 
             <div ref={endRef} />
           </div>
 
-          <div className="sticky bottom-0 z-20 -mx-4 border-t border-line bg-paper/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur">
+          {empty && suggestions.length ? (
+            <div className="order-2 flex flex-wrap gap-2 pb-4 lg:order-4 lg:pt-2 xl:hidden">
+              {suggestions.map((q) => (
+                <Chip key={q} onClick={() => submit(q)}>
+                  {q}
+                </Chip>
+              ))}
+            </div>
+          ) : null}
+
+          <div
+            className={`order-3 sticky bottom-0 z-20 -mx-4 border-t border-line bg-paper/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur lg:mx-0 lg:px-0 ${empty ? "lg:static lg:border-0 lg:bg-transparent lg:backdrop-blur-none" : ""}`}
+            style={{ viewTransitionName: "composer" } as React.CSSProperties}
+          >
             <form
               onSubmit={(e) => {
                 e.preventDefault();
                 submit();
               }}
-              className="flex items-end gap-2 rounded-xl border border-line-2 bg-surface p-1.5 pl-3 focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/20"
+              className={`flex items-end gap-2 rounded-2xl border border-line-2 bg-surface p-1.5 pl-4 shadow-card transition-[border-color,box-shadow] focus-within:border-accent focus-within:ring-4 focus-within:ring-accent/15 ${empty ? "lg:p-2 lg:pl-5" : ""}`}
             >
               <label htmlFor="q" className="sr-only">
                 Your question
@@ -219,18 +277,22 @@ export function AskClient({ campus, departments, chips }: { campus: CampusInfo; 
                 rows={1}
                 maxLength={1000}
                 placeholder="Type your question (English, Hindi or Hinglish)"
-                className="max-h-40 min-h-10 flex-1 resize-none bg-transparent py-2 text-[16px] text-ink placeholder:text-ink-3 focus:outline-none focus-visible:outline-none"
+                className={`max-h-40 min-h-11 flex-1 resize-none bg-transparent py-2.5 text-[16px] text-ink placeholder:text-ink-3 focus:outline-none focus-visible:outline-none ${empty ? "lg:text-[17px]" : ""}`}
                 style={{ fieldSizing: "content" } as React.CSSProperties}
               />
-              {busy ? (
-                <button type="button" onClick={() => inflight.current?.abort()} className="grid size-10 shrink-0 place-items-center rounded-lg border border-line-2 text-ink-2 hover:bg-sunk" aria-label="Stop">
-                  <Square className="size-4" />
-                </button>
-              ) : (
-                <button type="submit" disabled={text.trim().length < 2} className="grid size-10 shrink-0 place-items-center rounded-lg bg-accent text-accent-ink disabled:opacity-40" aria-label="Send">
-                  <ArrowUp className="size-5" />
-                </button>
-              )}
+              {/* one button that morphs between send and stop, so the eye never loses it */}
+              <button
+                type={busy ? "button" : "submit"}
+                onClick={busy ? () => inflight.current?.abort() : undefined}
+                disabled={!busy && text.trim().length < 2}
+                aria-label={busy ? "Stop" : "Send"}
+                className={`ca-press grid size-11 shrink-0 cursor-pointer place-items-center rounded-xl disabled:cursor-not-allowed disabled:opacity-40 ${busy ? "border border-line-2 bg-surface text-ink-2 hover:bg-sunk" : "bg-accent text-accent-ink hover:bg-accent-strong"}`}
+              >
+                <span className="ca-swap" data-on={busy}>
+                  <ArrowUp className="size-5" aria-hidden />
+                  <Square className="size-4" aria-hidden />
+                </span>
+              </button>
             </form>
             <p className="mt-1.5 min-h-5 px-1 text-[12.5px] text-ink-3" aria-live="polite">
               {hint ? (
@@ -242,22 +304,26 @@ export function AskClient({ campus, departments, chips }: { campus: CampusInfo; 
           </div>
         </main>
 
-        <aside className="sticky top-14 hidden h-[calc(100dvh-3.5rem)] overflow-y-auto py-6 lg:block" aria-label="Source">
-          {activeSource ? (
-            <div className="rounded-xl border border-line bg-surface p-5">
-              <SourceDetail s={activeSource} />
-            </div>
-          ) : lastWithSources?.sources ? (
+        <aside className="sticky top-14 hidden h-[calc(100dvh-3.5rem)] overflow-y-auto py-8 lg:block" aria-label="Source">
+          {panelTurn?.sources?.length ? (
             <div>
-              <p className="mb-2 text-[13px] font-medium text-ink-3">Sources for your last question</p>
-              <div className="rounded-xl border border-line bg-surface p-2">
-                {lastWithSources.sources.map((s) => (
-                  <SourceRow key={s.n} s={s} onOpen={() => openCite(lastWithSources.id, s.n)} />
-                ))}
-              </div>
+              <p className="mb-2 text-[13px] font-medium text-ink-3">{panelTurn.id === lastWithSources?.id ? "Sources for your last question" : "Sources for this answer"}</p>
+              <ul className="ca-stage grid gap-2">
+                {panelTurn.sources.map((s) => {
+                  const open = active?.turn === panelTurn.id && active.n === s.n;
+                  return (
+                    <li key={s.n} data-focus={open || undefined} className={`rounded-2xl border bg-surface transition-[border-color,box-shadow] ${open ? "border-accent-line shadow-card" : "border-line"}`}>
+                      {open ? null : <SourceRow s={s} onOpen={() => openCite(panelTurn.id, s.n)} />}
+                      <div className="ca-expand" data-open={open}>
+                        <div>{open ? <div className="p-4"><SourceDetail s={s} /></div> : null}</div>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
             </div>
           ) : (
-            <div className="rounded-xl border border-dashed border-line-2 p-5 text-[14px] text-ink-3">
+            <div className="rounded-2xl border border-dashed border-line-2 p-5 text-[14px] text-ink-3">
               <BookOpen className="mb-2 size-5" aria-hidden />
               The notice behind each answer appears here: who published it, when it applies, and the exact passage used.
             </div>
@@ -274,7 +340,7 @@ export function AskClient({ campus, departments, chips }: { campus: CampusInfo; 
 }
 
 function TurnBody({ t, campus, activeN, onCite, onRoute, onAsk, onRetry }: { t: Turn; campus: string; activeN: number | null; onCite: (n: number) => void; onRoute: () => void; onAsk: (q: string) => void; onRetry: () => void }) {
-  if (t.status === "done" && t.answer) return <AnswerCard answer={t.answer} onCite={onCite} activeCite={activeN} onRoute={onRoute} onAsk={onAsk} />;
+  if (t.status === "done" && t.answer) return <AnswerCard answer={t.answer} onCite={onCite} activeCite={activeN} onRoute={onRoute} onAsk={onAsk} sidePanel />;
   if (t.status === "sending" || t.status === "streaming") return <StageLine t={t} onCite={onCite} />;
   if (t.status === "busy") return <BusyCard t={t} campus={campus} onRetry={onRetry} />;
 

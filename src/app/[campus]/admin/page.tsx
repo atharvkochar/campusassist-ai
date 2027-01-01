@@ -72,7 +72,7 @@ export default async function AdminPage({ params, searchParams }: { params: Prom
           </form>
         }
       />
-      <main className="mx-auto max-w-6xl px-4 pt-5 pb-[max(2rem,env(safe-area-inset-bottom))]">
+      <main className="mx-auto max-w-[1680px] px-4 lg:px-6 xl:px-10 pt-5 pb-[max(2rem,env(safe-area-inset-bottom))]">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <h1 className="text-xl font-semibold">{PANELS.find((p) => p.key === panel)!.label}</h1>
           {switchable.length > 1 ? <CampusSwitcher current={slug} panel={panel} campuses={switchable.map((c) => ({ slug: c.slug, shortName: c.shortName }))} /> : null}

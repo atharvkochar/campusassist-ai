@@ -6,5 +6,5 @@ export default async function CampusLayout({ children, params }: { children: Rea
   const { campus: slug } = await params;
   const campus = await getCampus(slug);
   if (!campus) notFound();
-  return <div style={{ ["--accent" as string]: campus.accent }}>{children}</div>;
+  return <div data-campus style={{ ["--campus" as string]: campus.accent }}>{children}</div>;
 }

@@ -4,7 +4,7 @@ import type { Campus } from "@/server/platform/campus";
 
 export function StudentShell({ campus, active, children }: { campus: Campus; active: "cases" | "case"; children: ReactNode }) {
   return (
-    <div className="min-h-dvh" style={{ "--accent": campus.accent } as CSSProperties}>
+    <div data-campus className="min-h-dvh" style={{ "--campus": campus.accent } as CSSProperties}>
       <Header
         campusName={`${campus.shortName} Campus`}
         accent={campus.accent}

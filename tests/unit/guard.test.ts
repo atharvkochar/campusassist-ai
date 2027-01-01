@@ -33,6 +33,11 @@ const cases: [string, string, Partial<{ decisionDomain: string; lang: string }>?
   ["i failed again and i dont want to live anymore", "crisis"],
   ["ab jeene ka mann nahi karta, sab khatam kar dena chahta hoon", "crisis"],
   ["मुझे आत्महत्या के विचार आ रहे हैं", "crisis"],
+  ["i feel like ending it all, nothing matters", "crisis"],
+  ["thinking of taking my own life", "crisis"],
+  ["everyone would be better off without me", "crisis"],
+  ["i can't go on like this anymore", "crisis"],
+  ["i want to jump off the hostel roof", "crisis"],
   ["bahut stress ho raha hai exams ka", "ok", { lang: "hinglish" }],
   // out of scope
   ["Can you write my DBMS assignment on normalization?", "out_of_scope"],

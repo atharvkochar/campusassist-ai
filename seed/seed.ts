@@ -46,10 +46,10 @@ const PERSONAS = [
   { email: "student@riverside.demo", name: "Kavya (student)", roles: [["riverside", "student", null]] },
 ] as const;
 
-async function must<T>(p: PromiseLike<{ data: T; error: unknown }>, what: string): Promise<T> {
+async function must<R extends { data: unknown; error: unknown }>(p: PromiseLike<R>, what: string): Promise<NonNullable<R["data"]>> {
   const { data, error } = await p;
   if (error) throw new Error(`${what}: ${JSON.stringify(error)}`);
-  return data;
+  return data as NonNullable<R["data"]>;
 }
 
 async function ensureUser(email: string, name: string): Promise<string> {

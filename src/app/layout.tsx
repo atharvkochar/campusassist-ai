@@ -1,9 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Instrument_Sans, Source_Serif_4 } from "next/font/google";
+import { Instrument_Sans, Schibsted_Grotesk, Source_Serif_4 } from "next/font/google";
 import "./globals.css";
 import { THEME_BOOT } from "@/components/kit/ThemeToggle";
 
 const ui = Instrument_Sans({ subsets: ["latin"], variable: "--font-ui", display: "swap", axes: ["wdth"] });
+const display = Schibsted_Grotesk({ subsets: ["latin"], weight: ["700"], variable: "--font-head", display: "swap" });
 const notice = Source_Serif_4({ subsets: ["latin"], variable: "--font-notice", display: "swap" });
 
 export const metadata: Metadata = {
@@ -35,7 +36,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`h-full ${ui.variable} ${notice.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`h-full ${ui.variable} ${display.variable} ${notice.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOT }} />
       </head>

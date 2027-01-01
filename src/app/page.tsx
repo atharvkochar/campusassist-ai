@@ -43,7 +43,7 @@ export default function Landing() {
       <main id="main" className="flex-1">
         <section className={`${WRAP} grid items-center gap-x-12 gap-y-12 pt-12 pb-16 sm:pt-20 lg:grid-cols-12 lg:pb-24`}>
           <div className="lg:col-span-7">
-            <h1 className="text-[clamp(38px,3.6vw,62px)] font-semibold leading-[1.02] tracking-[-0.03em] text-balance [font-stretch:88%]">
+            <h1 className="font-display text-[clamp(38px,3.6vw,62px)] font-bold leading-[1.02] tracking-[-0.035em] text-balance">
               {LINES.map((l, i) => (
                 <span key={l} className="ca-line" style={{ ["--i" as string]: i }}>
                   <span>{l}</span>
@@ -73,7 +73,7 @@ export default function Landing() {
 
         <section aria-labelledby="how" className="border-t border-line bg-surface">
           <div className={`${WRAP} py-16 lg:py-20`}>
-            <h2 id="how" className="max-w-xl text-[clamp(24px,2.4vw,34px)] font-semibold leading-tight tracking-[-0.02em] [font-stretch:92%]">
+            <h2 id="how" className="max-w-xl text-[clamp(24px,2.4vw,34px)] font-display font-bold leading-tight tracking-[-0.025em]">
               How it keeps answers honest
             </h2>
             <div className="mt-10 grid gap-4 lg:grid-cols-12">
@@ -108,7 +108,7 @@ export default function Landing() {
 
         <section aria-labelledby="faq" className="scroll-mt-4">
           <div className={`${WRAP} grid gap-8 py-16 lg:grid-cols-12 lg:py-20`}>
-            <h2 id="faq" className="text-[clamp(24px,2.4vw,34px)] font-semibold leading-tight tracking-[-0.02em] [font-stretch:92%] lg:col-span-4">
+            <h2 id="faq" className="text-[clamp(24px,2.4vw,34px)] font-display font-bold leading-tight tracking-[-0.025em] lg:col-span-4">
               Questions students ask first
             </h2>
             <div className="lg:col-span-8">

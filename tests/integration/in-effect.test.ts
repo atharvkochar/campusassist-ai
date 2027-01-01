@@ -8,12 +8,14 @@ describe("in-effect window uses IST calendar dates", () => {
     const north = await campusId("north");
     const q = { p_campus: north, p_query: "re-exam registration window supplementary examination", p_limit: 8 };
     const onLastDay = await svc().rpc("hybrid_search", { ...q, p_today: addDays(T, -1) });
-    const dayAfter = await svc().rpc("hybrid_search", { ...q, p_today: T });
+    const dayAfter = await svc().rpc("hybrid_search", { ...q, p_today: T, p_include_expired: false });
     const expiredPass = await svc().rpc("hybrid_search", { ...q, p_today: T, p_include_expired: true });
-    const slugs = (r: { data: { doc_slug: string }[] | null }) => (r.data ?? []).map((x) => x.doc_slug);
-    expect(slugs(onLastDay)).toContain("north-reexam-registration-window");
-    expect(slugs(dayAfter)).not.toContain("north-reexam-registration-window");
-    expect(slugs(expiredPass)).toContain("north-reexam-registration-window");
+    type R = { data: { doc_slug: string; lifecycle: string }[] | null };
+    const live = (r: R) => (r.data ?? []).filter((x) => x.lifecycle === "in_effect").map((x) => x.doc_slug);
+    const expired = (r: R) => (r.data ?? []).filter((x) => x.lifecycle === "expired").map((x) => x.doc_slug);
+    expect(live(onLastDay)).toContain("north-reexam-registration-window");
+    expect((dayAfter.data ?? []).map((x: { doc_slug: string }) => x.doc_slug)).not.toContain("north-reexam-registration-window");
+    expect(expired(expiredPass)).toContain("north-reexam-registration-window");
   });
 
   it("two approved versions of one document cannot overlap (exclusion constraint)", async () => {

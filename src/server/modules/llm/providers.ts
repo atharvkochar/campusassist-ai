@@ -81,7 +81,7 @@ export function gemini(name: string, model: string): LLMProvider {
   };
 }
 
-export type FakeScript = "ok" | "timeout" | "429" | "bad_json" | "hallucinate_date" | "decision_language" | "insufficient" | "distress";
+export type FakeScript = "ok" | "timeout" | "429" | "bad_json" | "hallucinate_date" | "decision_language" | "insufficient" | "distress" | "verdict";
 
 /** Deterministic provider for tests/evals/chaos: echoes the first sentence of source [1] with a citation. */
 export function fake(script: FakeScript = "ok", calls = { n: 0 }): LLMProvider & { calls: { n: number } } {
@@ -103,6 +103,7 @@ export function fake(script: FakeScript = "ok", calls = { n: 0 }): LLMProvider &
       const m = /\[1\][^\n]*\n([^\n]+)/.exec(input.user);
       const first = (m?.[1] ?? "See the source.").split(/(?<=\.)\s/)[0];
       if (script === "hallucinate_date") return { blocks: [{ type: "p", text: "The deadline is 31 Mar 2031.", cites: [1] }], insufficient: false };
+      if (script === "verdict") return { blocks: [{ type: "p", text: "You do not meet the minimum CGPA requirement, so you are currently ineligible to apply.", cites: [1] }, { type: "p", text: first, cites: [1] }], insufficient: false, department: "scholarship" };
       if (script === "decision_language") return { blocks: [{ type: "p", text: "Yes, you are eligible for the scholarship.", cites: [1] }], insufficient: false };
       return { blocks: [{ type: "p", text: first, cites: [1] }], insufficient: false, department: "helpdesk" };
     },

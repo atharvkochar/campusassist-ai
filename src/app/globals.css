@@ -76,11 +76,13 @@
   }
   :root:not([data-theme="light"]),
   :root:not([data-theme="light"]) [data-campus] {
+  /* the palette's dark crimson is a bright coral (#f0697f), not a washed-out mix: same hue, lifted lightness */
   --accent: color-mix(in oklch, var(--campus, #a3162e) 55%, white);
-  --accent-ink: oklch(0.18 0.04 15);
+  --accent: oklch(from var(--campus, #a3162e) 0.71 calc(c * 0.95) h);
+  --accent-ink: #1f0409;
   --accent-soft: color-mix(in oklch, var(--accent) 16%, var(--surface));
   --accent-line: color-mix(in oklch, var(--accent) 40%, var(--surface));
-  --accent-strong: color-mix(in oklch, var(--accent) 88%, white);
+  --accent-strong: color-mix(in oklch, var(--accent) 85%, white);
   --accent-glow: color-mix(in oklch, var(--accent) 35%, transparent);
   }
 }
@@ -114,11 +116,13 @@
 }
 :root[data-theme="dark"],
 :root[data-theme="dark"] [data-campus] {
+  /* the palette's dark crimson is a bright coral (#f0697f), not a washed-out mix: same hue, lifted lightness */
   --accent: color-mix(in oklch, var(--campus, #a3162e) 55%, white);
-  --accent-ink: oklch(0.18 0.04 15);
+  --accent: oklch(from var(--campus, #a3162e) 0.71 calc(c * 0.95) h);
+  --accent-ink: #1f0409;
   --accent-soft: color-mix(in oklch, var(--accent) 16%, var(--surface));
   --accent-line: color-mix(in oklch, var(--accent) 40%, var(--surface));
-  --accent-strong: color-mix(in oklch, var(--accent) 88%, white);
+  --accent-strong: color-mix(in oklch, var(--accent) 85%, white);
   --accent-glow: color-mix(in oklch, var(--accent) 35%, transparent);
 }
 

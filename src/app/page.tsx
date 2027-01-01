@@ -5,16 +5,17 @@ import { Brand } from "@/components/shell/Brand";
 import { Crest } from "@/components/shell/Crest";
 import { SiteFooter } from "@/components/shell/SiteFooter";
 import { Magnetic } from "@/components/kit/Magnetic";
+import { GuestPicker } from "@/components/kit/GuestPicker";
 import { SiteSearch } from "@/components/kit/SiteSearch";
 import { ThemeToggle } from "@/components/kit/ThemeToggle";
 import { FAQ, searchItems } from "@/lib/siteSearch";
 
 export const metadata: Metadata = {
-  title: { absolute: "CampusAssist for Kestrel University: ask, and see the notice it came from" },
+  title: { absolute: "CampusAssist: the campus helpdesk for Kestrel University" },
   description: "Students ask about fees, hostel, exams and scholarships and get answers quoted from approved notices. No sign-in needed.",
 };
 
-const LINES = ["Ask Kestrel about fees and exams.", "See the notice every answer came from."];
+const LINES = ["Your campus helpdesk", "for Kestrel University."];
 const WRAP = "mx-auto w-full max-w-[1440px] px-5 sm:px-8 xl:px-12";
 
 export default function Landing() {
@@ -50,22 +51,20 @@ export default function Landing() {
               ))}
             </h1>
             <p className="ca-rise mt-6 max-w-[34rem] text-[18px] leading-relaxed text-ink-2" style={{ ["--i" as string]: 4 }}>
-              Fees, hostel, exams, scholarships and transport, answered from your university&apos;s approved notices. In English or Hinglish, on your phone, without signing in.
+              Fees, hostel, exams, scholarships and transport, answered from the university&apos;s approved notices.
             </p>
-            <div className="ca-rise mt-9 flex flex-wrap items-center gap-x-6 gap-y-3" style={{ ["--i" as string]: 6 }}>
+            <div className="ca-rise mt-9 flex flex-wrap items-start gap-3" style={{ ["--i" as string]: 6 }}>
               <Magnetic>
                 <Link
-                  href="/north/ask"
+                  href="/signin/student"
                   className="ca-press ca-nudge inline-flex min-h-14 items-center rounded-2xl bg-accent px-7 text-[17px] font-semibold text-accent-ink shadow-[0_12px_28px_-12px_var(--accent-glow)] hover:bg-accent-strong"
                 >
                   <span className="ca-magnet-label gap-2.5">
-                    Ask a question <ArrowRight className="size-5" aria-hidden />
+                    Sign in with college email <ArrowRight className="size-5" aria-hidden />
                   </span>
                 </Link>
               </Magnetic>
-              <Link href="/riverside/ask" className="ca-nudge inline-flex min-h-11 items-center gap-1.5 text-[15px] font-medium text-ink-2 hover:text-ink">
-                At Riverside Campus? Ask there <ArrowRight className="size-4" aria-hidden />
-              </Link>
+              <GuestPicker />
             </div>
           </div>
 

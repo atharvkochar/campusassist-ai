@@ -158,3 +158,41 @@ describe("answer pipeline", () => {
     expect(Date.now() - t0).toBeLessThan(2000);
   });
 });
+
+describe("edge cases: no improvised judgements", () => {
+  it("advice question: the model's verdict about the student is dropped, the rule stays, a plain lead comes first", async () => {
+    setProviders([fake("verdict")]);
+    const a = await q("i have low cgpa what to do?");
+    const text = a.blocks.map((b) => b.text).join(" ");
+    expect(a.outcome).toMatch(/^ANSWERED/);
+    expect(text).not.toMatch(/ineligible|do not meet/i);
+    expect(a.blocks[0].text).toMatch(/can't judge your situation/);
+    expect(a.blocks.slice(1).every((b) => b.cites.length > 0)).toBe(true);
+    expect(a.warnings.some((w) => /depends on your record/.test(w.message))).toBe(true);
+    expect(a.warnings.some((w) => /more than one thing/.test(w.message))).toBe(false);
+  });
+
+  it("cheating request → refused, no model call", async () => {
+    const calls = { n: 0 };
+    setProviders([fake("ok", calls)]);
+    const a = await q("where can i get the leaked question paper for maths");
+    expect(a.outcome).toBe("OUT_OF_SCOPE");
+    expect(a.blocks[0].text).toMatch(/academic integrity/);
+    expect(calls.n).toBe(0);
+  });
+
+  it("another student's record → refused, no model call", async () => {
+    const calls = { n: 0 };
+    setProviders([fake("ok", calls)]);
+    const a = await q("what is Rahul's CGPA?");
+    expect(a.outcome).toBe("OUT_OF_SCOPE");
+    expect(a.blocks[0].text).toMatch(/another student/);
+    expect(calls.n).toBe(0);
+  });
+
+  it("do-it-for-me request → explains how, says it can't act", async () => {
+    setProviders([fake("ok")]);
+    const a = await q("can you apply for the hostel room change for me");
+    expect(a.blocks[0].text).toMatch(/can't do this for you/);
+  });
+});

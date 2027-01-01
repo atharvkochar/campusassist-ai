@@ -27,7 +27,7 @@ describe("tenant isolation (RLS)", () => {
     expect(cache.error).not.toBeNull();
     const ins = await anon.from("answer_cache").insert({ campus_id: await campusId("north"), cache_key: "x", answer_id: "x", question: "x" });
     expect(ins.error).not.toBeNull();
-    const student = await asPersona("student@north.demo");
+    const student = await asPersona("aarav@north.kestrel.example");
     const rpc = await student.rpc("hybrid_search", { p_campus: await campusId("north"), p_query: "fee" });
     expect(rpc.error).not.toBeNull();
     const audit = await student.rpc("write_audit", {

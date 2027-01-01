@@ -33,3 +33,10 @@ describe("verifier", () => {
     expect([...criticalTokens("₹62,000 and Rs. 62000 on 5th March 2027")]).toEqual(expect.arrayContaining(["₹62000", "2027-03-05"]));
   });
 });
+
+describe("amount tokens", () => {
+  it("doesn't read the end of a word as rupees", () => {
+    expect([...criticalTokens("Queries are answered within 48 hours, 7 days a week.")].some((t) => t.startsWith("₹"))).toBe(false);
+    expect([...criticalTokens("Pay Rs. 500 or INR 1,000 or ₹62,000.")]).toEqual(expect.arrayContaining(["₹500", "₹1000", "₹62000"]));
+  });
+});

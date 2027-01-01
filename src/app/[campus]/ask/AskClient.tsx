@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import Link from "next/link";
-import { ArrowLeftRight, ArrowUp, BookOpen, ChevronUp, Loader2, Mail, Phone, RotateCcw, Square } from "lucide-react";
+import { ArrowLeftRight, ArrowUp, BookOpen, ChevronUp, Loader2, LogOut, Mail, Phone, RotateCcw, Square } from "lucide-react";
 import type { Answer, Source } from "@/server/modules/answer/contract";
 import { askStream, type Problem } from "@/lib/sse-client";
 import { piiHint } from "@/lib/format";
@@ -11,6 +11,7 @@ import { Button, Chip, Sheet } from "@/components/ui/primitives";
 import { AnswerCard } from "@/components/answer/AnswerCard";
 import { SourceDetail, SourceRow } from "@/components/answer/SourceView";
 import { RouteSheet, type Dept } from "@/components/answer/RouteSheet";
+import { signOutStudent } from "@/app/actions/persona";
 
 type CampusInfo = { slug: string; name: string; shortName: string; accent: string; isDemo: boolean };
 type TurnStatus = "sending" | "streaming" | "done" | "error" | "busy" | "timeout" | "stopped";
@@ -31,7 +32,7 @@ const uid = () => (typeof crypto !== "undefined" && "randomUUID" in crypto ? cry
 
 type Helpdesk = { name: string; phone: string | null; email: string | null; hours: string | null } | null;
 
-export function AskClient({ campus, departments, chips, helpdesk, updatedAt }: { campus: CampusInfo; departments: Dept[]; chips: string[]; helpdesk: Helpdesk; updatedAt?: string | null }) {
+export function AskClient({ campus, departments, chips, helpdesk, updatedAt, student }: { campus: CampusInfo; departments: Dept[]; chips: string[]; helpdesk: Helpdesk; updatedAt?: string | null; student?: { name: string } | null }) {
   const [turns, setTurns] = useState<Turn[]>([]);
   const [text, setText] = useState("");
   const [active, setActive] = useState<{ turn: string; n: number } | null>(null);
@@ -178,10 +179,19 @@ export function AskClient({ campus, departments, chips, helpdesk, updatedAt }: {
           { href: `/${campus.slug}/ask`, label: "Ask", active: true },
           { href: `/${campus.slug}/cases`, label: "My cases", count: caseCount || undefined },
         ]}
+        who={student ? `${student.name} · student` : undefined}
         right={
-          <Link href="/" className="hidden rounded-lg px-2 py-2 text-sm text-ink-3 hover:bg-sunk hover:text-ink lg:inline xl:hidden">
-            Switch campus
-          </Link>
+          student ? (
+            <form action={signOutStudent}>
+              <button type="submit" className="ca-press inline-flex min-h-10 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 text-sm text-ink-2 hover:bg-sunk hover:text-ink" aria-label="Sign out">
+                <LogOut className="size-4" aria-hidden /> <span className="hidden sm:inline">Sign out</span>
+              </button>
+            </form>
+          ) : (
+            <Link href="/signin/student" className="ca-press inline-flex min-h-10 items-center whitespace-nowrap rounded-lg px-2.5 text-sm font-medium text-ink-2 hover:bg-sunk hover:text-ink">
+              Sign in
+            </Link>
+          )
         }
       />
 
@@ -219,9 +229,11 @@ export function AskClient({ campus, departments, chips, helpdesk, updatedAt }: {
               </div>
             </section>
           ) : null}
-          <Link href="/" className="-mt-4 inline-flex items-center gap-2 px-1 text-[14px] text-ink-3 hover:text-ink">
-            <ArrowLeftRight className="size-4" aria-hidden /> Switch campus
-          </Link>
+          {student ? null : (
+            <Link href="/" className="-mt-4 inline-flex items-center gap-2 px-1 text-[14px] text-ink-3 hover:text-ink">
+              <ArrowLeftRight className="size-4" aria-hidden /> Switch campus
+            </Link>
+          )}
         </aside>
 
         <main id="main" className="mx-auto flex w-full min-w-0 max-w-[800px] flex-col">
@@ -312,7 +324,7 @@ export function AskClient({ campus, departments, chips, helpdesk, updatedAt }: {
                 }}
                 rows={1}
                 maxLength={1000}
-                placeholder="Type your question (English, Hindi or Hinglish)"
+                placeholder="Type your question (English, Hindi, Hinglish)"
                 className={`max-h-40 min-h-11 flex-1 resize-none bg-transparent py-2.5 text-[16px] text-ink placeholder:text-ink-3 focus:outline-none focus-visible:outline-none ${empty ? "lg:text-[17px]" : ""}`}
                 style={{ fieldSizing: "content" } as React.CSSProperties}
               />

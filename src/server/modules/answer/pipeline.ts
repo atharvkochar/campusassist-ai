@@ -1,8 +1,8 @@
 import "server-only";
-import { inspect, type GuardResult } from "@/server/modules/guard/service";
+import { inspect, type GuardResult, type Stance } from "@/server/modules/guard/service";
 import { search, type Hit, type RetrievalResult } from "@/server/modules/retrieval/service";
 import { buildPrompt, providers, runLadder } from "@/server/modules/llm/service";
-import { check } from "@/server/modules/verify/service";
+import { check, dropUnsupported, isVerdict } from "@/server/modules/verify/service";
 import { classify } from "@/server/modules/routing/classify";
 import * as cache from "@/server/modules/cache/service";
 import { providerCalls, telemetry } from "@/server/modules/audit/service";
@@ -40,6 +40,29 @@ const RETRIEVAL_SLOW_MS = 3000;
 const MAX_SOURCES = 4;
 /** per-source cap in the prompt: keeps each call well under Groq's free-tier tokens-per-minute */
 const PROMPT_CHARS = 2500;
+/** What the helpdesk says it won't do, and what the model is told, for each way a question can be asked. */
+const STANCE: Record<Stance, { lead: string; note: string }> = {
+  advice: {
+    lead: "I can't judge your situation or tell you what to do, but here's what the notices say that may help.",
+    note: "The student wants personal advice. Don't judge their situation, don't compare them with any rule, and don't tell them what to do or what to consider. State, as general information, only the support and procedures in the sources that directly concern what they described (e.g. academic support, counselling, course withdrawal rules and their deadlines). Don't mention a scholarship, fee or scheme unless the QUESTION names it.",
+  },
+  opinion: {
+    lead: "I can't recommend one over another. Here's what the notices say, so you can compare.",
+    note: "The student wants a recommendation. Don't rank or recommend. State the facts from the sources that let them compare the options themselves.",
+  },
+  prediction: {
+    lead: "I can't predict what will happen. Here's what the current notices say; any change is announced by a new notice.",
+    note: "The student wants a forecast. Don't predict. State only what the current sources say is decided.",
+  },
+  action: {
+    lead: "I can't do this for you, but here's how to do it yourself.",
+    note: "The student wants you to act for them. Explain only the steps, forms, deadlines and offices the sources give. Don't say whether anyone else may do it for them unless a source says so.",
+  },
+};
+
+/** Suggestion phrasing: fine in a notice, not from the helpdesk to a student who asked what to do. */
+const ADVISORY = /\b(you\s+(may|might|could|should|can)\s+(also\s+)?(want\s+to\s+)?consider|you\s+should|it\s+(is|would\s+be)\s+(advisable|a\s+good\s+idea|best|wise)|we\s+(recommend|suggest)|(i|we)\s+would\s+(recommend|suggest)|consider\s+\w+ing|try\s+to|a\s+student\s+(with|who)\b[^.]*\b(not|doesn'?t|does\s+not|isn'?t|cannot|can'?t)\b)/i;
+
 const langNote: Record<string, string> = {
   hi: "I understood your Hindi question. Replies are in English because the official notices are in English.",
   hinglish: "I understood your Hinglish question. Replies are in English because the official notices are in English.",
@@ -88,6 +111,10 @@ export async function ask(input: AskInput): Promise<Answer> {
       return crisis(ctx);
     case "out_of_scope":
       return outOfScope(ctx);
+    case "integrity":
+      return refuse(ctx, "I can't help with that. Leaked papers, proxies, forged documents and getting around exam or attendance rules break the university's academic integrity rules. If you're worried about an exam or your attendance, the Academic Office can tell you your options.");
+    case "other_person":
+      return refuse(ctx, "I can't share anything about another student: marks, attendance, fees, rooms or contact details are private to them. If you need to reach someone official, the office contacts below can help.");
     case "personal_status":
       return routedWithRule(ctx, "PERSONAL_STATUS_ROUTED");
     case "decision":
@@ -164,6 +191,10 @@ async function outOfScope(ctx: Ctx): Promise<Answer> {
     ? `That sounds like a question about ${cap(other)} Campus. I only answer from ${ctx.campus.shortName} notices. Switch campus at the top of the page to ask there.`
     : "I can only help with questions about campus notices and student services: fees, exams, registration, hostel, scholarships, transport and wellbeing.";
   return finish(ctx, { ...base(ctx), outcome: "OUT_OF_SCOPE", mode: "template", blocks: [{ type: "p", text, cites: [] }], sources: [], contacts: contactsFor(ctx.campus.slug, ctx.depts) });
+}
+
+async function refuse(ctx: Ctx, text: string): Promise<Answer> {
+  return finish(ctx, { ...base(ctx), outcome: "OUT_OF_SCOPE", mode: "template", blocks: [{ type: "p", text, cites: [] }], sources: [], contacts: contactsFor(ctx.campus.slug, ctx.depts, ctx.g.intent === "integrity" ? "academic" : undefined) });
 }
 
 async function clarify(ctx: Ctx): Promise<Answer> {
@@ -246,17 +277,32 @@ async function answerFresh(ctx: Ctx, key: string | null): Promise<Answer> {
     g.redacted,
     sources.map((s) => ({ n: s.n, title: s.title, office: s.office, lifecycle: s.lifecycle, effectiveFrom: s.effectiveFrom, effectiveTo: s.effectiveTo, text: `${s.heading ?? ""}\n${s.quote}`.slice(0, PROMPT_CHARS) })),
     ctx.today,
+    g.stance ? STANCE[g.stance].note : undefined,
   );
   const ladder = await runLadder(providers(), prompt, { chaos: { primaryDown: ctx.chaos.llm_primary_down, allDown: ctx.chaos.llm_all_down }, deadlineAt: ctx.deadlineAt - 1500 });
 
   if (ladder.json?.distress) return crisis(ctx);
   if (ladder.json?.insufficient) return insufficient(ctx, ranked, classify({ text: g.searchText, depts: ctx.depts, hits: ranked, hint: ladder.json.department, answerable: false }), ladder.attempts);
 
+  // for advice-style questions the sources are broad, so trust the model's pick of office over the top hit's
+  const office = g.stance && ladder.json?.department ? classify({ text: g.searchText, depts: ctx.depts, hint: ladder.json.department, answerable: true }) : route;
   let blocks: Block[];
   let mode: Answer["mode"];
   if (ladder.json) {
     emit({ event: "status", data: { stage: "verifying", text: "Checking every date and amount against the sources" } });
-    const v = check(ladder.json, sources.map((s) => `${s.title}\n${s.heading ?? ""}\n${s.quote}`));
+    // a verdict about this student ("you don't meet the 8.0 CGPA") is never ours to give: drop it, keep the rules
+    // when someone asks for advice, a recommendation or a forecast, the model's own suggestions go too
+    const kept = ladder.json.blocks.filter((b) => !isVerdict(b.text) && !(g.stance && ADVISORY.test(b.text)));
+    if (kept.length < ladder.json.blocks.length) {
+      ladder.json = { ...ladder.json, blocks: kept };
+      warnings.push({ kind: "partial", message: `Whether a rule applies to you depends on your record. The ${office?.departmentName ?? "helpdesk"} can confirm.`, refs: [] });
+    }
+    const sourceTexts = sources.map((s) => `${s.title}\n${s.heading ?? ""}\n${s.quote}`);
+    // a sentence whose words aren't in the notice it cites is the model talking, not the notice
+    const backed = dropUnsupported(ladder.json.blocks, sourceTexts);
+    if (backed.dropped) ladder.json = { ...ladder.json, blocks: backed.blocks };
+    const v = check(ladder.json, sourceTexts);
+    if (!v.ok || backed.dropped) console.warn(`[verify] ${ctx.trace} ok=${v.ok}${v.ok ? "" : ` reason=${v.reason} detail=${v.detail}`} droppedSentences=${backed.dropped}`);
     if (v.ok) {
       // citations travel in `cites`; inline markers like "[1]" would be shown twice
       blocks = ladder.json.blocks.map((b) => ({ ...b, text: b.text.replace(/\s*\[\d+(?:\s*,\s*\d+)*\]/g, "").trim() }));
@@ -283,9 +329,10 @@ async function answerFresh(ctx: Ctx, key: string | null): Promise<Answer> {
     if ((citedSources.length ? citedSources : sources.slice(0, 1)).every((x) => x.lifecycle === "expired")) outcome = "ANSWERED_OUTDATED";
   }
   if (!blocks.length) outcome = "DEGRADED_LINKS_ONLY";
+  else if (g.stance) blocks = [{ type: "p", text: STANCE[g.stance].lead, cites: [] }, ...blocks];
 
-  const answer: Answer = { ...base(ctx), outcome, mode, blocks, sources, warnings: [...base(ctx).warnings, ...warnings], routeOffer: route, attempts: ladder.attempts };
-  if (outcome === "DEGRADED_LINKS_ONLY") answer.contacts = contactsFor(campus.slug, ctx.depts, route?.departmentSlug);
+  const answer: Answer = { ...base(ctx), outcome, mode, blocks, sources, warnings: [...base(ctx).warnings, ...warnings], routeOffer: office, attempts: ladder.attempts };
+  if (outcome === "DEGRADED_LINKS_ONLY") answer.contacts = contactsFor(campus.slug, ctx.depts, office?.departmentSlug);
   const cacheable = key && mode.startsWith("llm:") && outcome.startsWith("ANSWERED") && (!mode.startsWith("llm:fake") || process.env.CACHE_FAKE === "1");
   return finish(ctx, answer, { cacheKey: cacheable ? key : null, attempts: ladder.attempts });
 }
@@ -322,7 +369,10 @@ async function insufficient(ctx: Ctx, ranked: Hit[], route: Answer["routeOffer"]
 }
 
 function serveCached(ctx: Ctx, hit: Answer): Answer {
-  const a: Answer = { ...hit, traceId: ctx.trace, mode: "cache", question: ctx.g0.redacted, lang: ctx.g0.lang, latencyMs: Date.now() - ctx.t0, attempts: [] };
+  // notes about how *this* person asked (personal details removed, language, several questions) are theirs, not the first asker's
+  const own = new Set(["pii", "language", "partial"]);
+  const warnings = [...base(ctx).warnings, ...hit.warnings.filter((w) => !own.has(w.kind) || (w.kind === "partial" && !/more than one thing/.test(w.message)))];
+  const a: Answer = { ...hit, warnings, traceId: ctx.trace, mode: "cache", question: ctx.g0.redacted, lang: ctx.g0.lang, latencyMs: Date.now() - ctx.t0, attempts: [] };
   ctx.emit({ event: "sources", data: { sources: a.sources } });
   ctx.emit({ event: "done", data: a });
   void telemetry({ campus_id: ctx.campus.id, route: "ask", outcome: a.outcome, mode: "cache", latency_ms: a.latencyMs, cache_hit: true });

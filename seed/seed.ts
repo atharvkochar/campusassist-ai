@@ -33,7 +33,7 @@ type DeptSeed = { slug: string; name: string; default: boolean; sla_hours: numbe
 type ContactSeed = { departments: { slug: string; name: string; email: string; phone: string; room: string; hours: string }[] };
 
 const PERSONAS = [
-  { email: "student@north.demo", name: "Aarav (student)", roles: [["north", "student", null]] },
+  { email: "aarav@north.kestrel.example", name: "Aarav", roles: [["north", "student", null]] },
   { email: "finance@north.demo", name: "Meera · Finance Office", roles: [["north", "staff", "finance"], ["north", "doc_owner", "finance"]] },
   { email: "scholarship@north.demo", name: "Rahul · Scholarship Cell", roles: [["north", "staff", "scholarship"], ["north", "doc_owner", "scholarship"]] },
   { email: "helpdesk@north.demo", name: "Sana · Helpdesk", roles: [["north", "staff", "helpdesk"]] },
@@ -43,7 +43,7 @@ const PERSONAS = [
     roles: [["north", "campus_admin", null], ["north", "ops_admin", null], ["north", "staff", "helpdesk"], ["riverside", "campus_admin", null]],
   },
   { email: "admin@riverside.demo", name: "Prof. Das · Riverside admin", roles: [["riverside", "campus_admin", null], ["riverside", "staff", "helpdesk"]] },
-  { email: "student@riverside.demo", name: "Kavya (student)", roles: [["riverside", "student", null]] },
+  { email: "kavya@riverside.kestrel.example", name: "Kavya", roles: [["riverside", "student", null]] },
 ] as const;
 
 async function must<R extends { data: unknown; error: unknown }>(p: PromiseLike<R>, what: string): Promise<NonNullable<R["data"]>> {

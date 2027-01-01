@@ -2,6 +2,7 @@ import "server-only";
 import { redirect } from "next/navigation";
 import { userClient } from "@/server/platform/supabase";
 import { getCampus, type Campus } from "@/server/platform/campus";
+import { campusForEmail } from "@/lib/campusEmail";
 
 export type Role = "student" | "staff" | "doc_owner" | "campus_admin" | "ops_admin";
 export type Membership = { campusId: string; role: Role; departmentId: string | null; displayName: string | null };
@@ -14,7 +15,24 @@ export const PERSONAS = {
   "staff-helpdesk": { email: "helpdesk@north.demo", campus: "north", home: "/north/staff" },
   "admin-north": { email: "admin@north.demo", campus: "north", home: "/north/admin" },
   "admin-riverside": { email: "admin@riverside.demo", campus: "riverside", home: "/riverside/admin" },
+  "student-north": { email: "aarav@north.kestrel.example", campus: "north", home: "/north/ask" },
+  "student-riverside": { email: "kavya@riverside.kestrel.example", campus: "riverside", home: "/riverside/ask" },
 } as const;
+
+export function campusFromEmail(email: string): string | null {
+  return campusForEmail(email)?.slug ?? null;
+}
+
+/** A signed-in student (no staff role; campus from the email domain), or null. */
+export async function getStudent(): Promise<{ name: string; email: string; campus: string } | null> {
+  const sb = await userClient();
+  const { data } = await sb.auth.getUser();
+  const email = data.user?.email ?? "";
+  const campus = campusFromEmail(email);
+  if (!data.user || !campus) return null;
+  const name = (data.user.user_metadata?.display_name as string | undefined) ?? email.split("@")[0];
+  return { name, email, campus };
+}
 export type PersonaKey = keyof typeof PERSONAS;
 
 /** Signed-in staff/admin user with their memberships (RLS-scoped read), or null. */

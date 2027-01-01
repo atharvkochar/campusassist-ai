@@ -1,10 +1,15 @@
 import {
-  CRISIS, DECISION, DECISION_DOMAINS, GENERIC_NOUNS, HINGLISH_TOKENS, INJECTION, OUT_OF_SCOPE, PERSONAL, TOPIC_WORDS,
-  TRANSLATE, TYPOS,
+  ACTION, ADVICE, CRISIS, DECISION, DECISION_DOMAINS, GENERIC_NOUNS, HINGLISH_TOKENS, INJECTION, INTEGRITY, OPINION, OTHER_PERSON,
+  OUT_OF_SCOPE, PERSONAL, PREDICTION, TOPIC_WORDS, TRANSLATE, TYPOS,
 } from "./lexicons";
 import { redact, type PiiKind } from "./pii";
 
-export type Intent = "crisis" | "decision" | "personal_status" | "out_of_scope" | "ok";
+export type Intent = "crisis" | "integrity" | "other_person" | "decision" | "personal_status" | "out_of_scope" | "ok";
+/**
+ * How an answerable question is asked. Each stance gets general information from the notices and a plain line
+ * about what the helpdesk won't do (judge, rank, forecast, act) instead of the model improvising one.
+ */
+export type Stance = "advice" | "opinion" | "prediction" | "action";
 export type DecisionDomain = "eligibility" | "academic" | "financial_aid" | "disciplinary";
 export type Lang = "en" | "hi" | "hinglish";
 
@@ -19,6 +24,7 @@ export type GuardResult = {
   otherCampus?: string;
   vague: boolean;
   multiQuestion: boolean;
+  stance?: Stance;
   /** English-leaning, injection-stripped text for retrieval (never shown to anyone) */
   searchText: string;
 };
@@ -49,6 +55,8 @@ export function inspect(raw: string, ctx: GuardCtx): GuardResult {
   let intent: Intent = "ok";
   let decisionDomain: DecisionDomain | undefined;
   if (any(CRISIS, t)) intent = "crisis";
+  else if (any(INTEGRITY, t)) intent = "integrity";
+  else if (any(OTHER_PERSON, t)) intent = "other_person";
   else if (any(PERSONAL, t)) intent = "personal_status";
   else if (any(DECISION, t)) {
     intent = "decision";
@@ -68,5 +76,8 @@ export function inspect(raw: string, ctx: GuardCtx): GuardResult {
   const vague = words <= 8 && GENERIC_NOUNS.test(searchText) && !TOPIC_WORDS.test(searchText);
   const multiQuestion = (t.match(/\?/g)?.length ?? 0) > 1 || /\?\s*(and|also|aur)\b/i.test(t) || /\band\s+(when|how|what|where)\b/i.test(t);
 
-  return { normalised, redacted, piiKinds: kinds, lang, intent, decisionDomain, injection, otherCampus, vague, multiQuestion, searchText };
+  const stance: Stance | undefined =
+    intent !== "ok" ? undefined : any(ACTION, t) ? "action" : any(PREDICTION, t) ? "prediction" : any(OPINION, t) ? "opinion" : any(ADVICE, t) ? "advice" : undefined;
+
+  return { normalised, redacted, piiKinds: kinds, lang, intent, decisionDomain, injection, otherCampus, vague: vague && !stance, multiQuestion, stance, searchText };
 }

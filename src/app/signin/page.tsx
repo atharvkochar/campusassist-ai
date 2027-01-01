@@ -8,7 +8,7 @@ import { SignInForm } from "./SignInForm";
 
 export const metadata: Metadata = {
   title: "Staff sign in",
-  description: "Office staff and campus admins sign in to the case inbox and admin console. Students don't need an account.",
+  description: "Office staff and campus admins sign in to the case inbox and admin console.",
 };
 
 const DEMO: { key: PersonaKey; label: string; email: string; lands: string }[] = [
@@ -51,8 +51,8 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
           </div>
           <p className="mt-5 text-[15px] text-ink-2">
             A student?{" "}
-            <Link href="/north/ask" className="ca-nudge inline-flex items-center gap-1 font-medium text-accent hover:underline">
-              Ask without signing in <ArrowRight className="size-4" aria-hidden />
+            <Link href="/signin/student" className="ca-nudge inline-flex items-center gap-1 font-medium text-accent hover:underline">
+              Student sign in or guest <ArrowRight className="size-4" aria-hidden />
             </Link>
           </p>
         </section>

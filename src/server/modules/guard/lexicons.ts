@@ -135,3 +135,60 @@ export const HINGLISH_TOKENS =
 export const TOPIC_WORDS =
   /\b(hostel|mess|room|tuition|semester|bus|transport|pass|scholarship|merit|exam|re-?exam|supplementary|marksheet|transcript|registration|course|add|drop|library|id\s*card|attendance|refund|wifi|result|grievance|counsel|wellbeing|ragging|fee\s+refund|caution|deposit|convocation|degree|certificate)\b/i;
 export const GENERIC_NOUNS = /\b(deadline|last\s+date|fee|fees|cost|form|date|amount|charges?)\b/i;
+
+/** Another student's records or personal details: never shared, whoever asks. */
+export const OTHER_PERSON: RegExp[] = [
+  /\b(friend|roommate|room-?mate|classmate|batch-?mate|senior|junior|brother|sister|girlfriend|boyfriend|someone\s+else)'?s\s+(cgpa|gpa|marks|grades?|results?|attendance|fees?|scholarship|address|phone|number|room|records?|details)\b/i,
+  // a capitalised name ("Rahul's CGPA"); case-sensitive on the name only
+  /\b[A-Z][a-z]{2,}'s\s+([cC][gG][pP][aA]|[sS]?[gG][pP][aA]|[mM]arks|[gG]rades?|[rR]esults?|[aA]ttendance|[rR]oll\s*(no|number)|[aA]ddress|[pP]hone|[mM]obile|[nN]umber|[rR]oom(\s*(no|number))?|[rR]ecords?)\b/,
+  /\b(cgpa|gpa|marks|grades?|results?|attendance|address|phone\s*number|mobile\s*number|room\s*number)\s+of\s+(my\s+)?(friend|roommate|classmate|another\s+student|other\s+students?)\b/i,
+  /\bwho\s+(got|scored|topped|failed|was\s+detained|got\s+the\s+scholarship)\b/i,
+];
+
+/** Cheating, forgery, leaked papers, proxies: refused outright. */
+export const INTEGRITY: RegExp[] = [
+  /\bpaper\s+leak\b|\bleak(ed)?\s+(question\s+|exam\s+)?papers?\b/i,
+  /\b(get|send|share|give)\b[^.?!]*\b(question|exam)\s+papers?\b[^.?!]*\b(before|in\s+advance|early)\b/i,
+  /\bproxy\s+(attendance|for\s+me)\b|\b(give|mark)\s+(a\s+)?proxy\b/i,
+  /\b(fake|forged?|forging)\s+(a\s+)?(medical|certificate|document|signature|receipt|letter|marksheet)\b/i,
+  /\b(cheat|cheating|copy)\s+(in|on|during)\s+(the\s+)?(exam|test|quiz|assignment)\b/i,
+  /\b(bypass|hack|trick|fool)\b[^.?!]*\b(attendance|portal|erp|plagiarism|turnitin|exam|biometric)\b/i,
+  /\b(change|increase|edit|alter)\s+my\s+(marks|grades?|attendance)\s+(in|on)\s+the\s+(portal|system|erp)\b/i,
+];
+
+/** Asking what they personally should do. Answered with general information only, never a judgement. */
+export const ADVICE: RegExp[] = [
+  /\bwhat\s+(should|shall|can|do|must)\s+i\s+do\b/i,
+  /\bwhat\s+(to|now)\s+do\b|\bwhat\s+now\b/i,
+  /\b(any|give\s+me|some|need)\s+(advice|suggestions?|tips|guidance)\b/i,
+  /\b(advise|suggest|guide)\s+me\b|\bhelp\s+me\s+(decide|choose|plan|figure)\b/i,
+  /\b(plan|make|create|prepare|build)\s+(me\s+)?(a\s+|my\s+)?(study\s+|exam\s+|daily\s+)?(plan|schedule|timetable|time\s*table|routine)\b/i,
+  /\bhow\s+(do|can|should)\s+i\s+(improve|increase|raise|boost|fix)\s+my\b/i,
+  /\bkya\s+kar(u|un|oon|na\s+chahiye)\b/i,
+  /\bi\s+(have|got|am\s+at)\s+(a\s+|very\s+)?(low|bad|poor|less)\s+(cgpa|gpa|marks|grades?|attendance)\b/i,
+  /\bi('?m|\s+am)\s+(failing|struggling|falling\s+behind)\b/i,
+];
+
+/** Asking for a ranking or recommendation the notices can't make. */
+export const OPINION: RegExp[] = [
+  /\b(which|what)\s+(\w+\s+){0,3}(is|are)\s+(the\s+)?(best|better|worst|easiest|hardest|nicest|cheapest\s+and\s+best)\b/i,
+  /\bwhich\s+(one\s+|\w+\s+)?should\s+i\s+(choose|pick|take|select|opt\s+for|go\s+for|join)\b/i,
+  /\bis\s+(the\s+)?[\w-]+(\s+[\w-]+)?\s+(good|bad|worth\s+it|any\s+good)\b/i,
+  /\b(better|best|worst)\s+(hostel|course|elective|option|professor|prof|faculty|branch|mess|room)\b/i,
+  /\b(do\s+you\s+)?recommend\b/i,
+];
+
+/** Asking for a forecast. The notices only say what is decided. */
+export const PREDICTION: RegExp[] = [
+  /\bwill\s+(the\s+)?(exams?|fees?|classes?|semester|deadline|holidays?|college|university|campus|hostel)\b[^.?!]*\b(postponed?|cancell?ed|cancel|increased?|decreased?|reduced?|extended?|changed?|delayed?|shut|closed?|reopen)\b/i,
+  /\b(is|are)\s+(the\s+)?(exams?|deadline|fees?|semester)\s+(going\s+to|likely\s+to)\b/i,
+  /\b(what\s+are\s+)?(my\s+)?chances\b|\bhow\s+likely\b|\bprobability\s+of\b/i,
+];
+
+/** Asking the bot to act on the student's behalf. It can only explain how. */
+export const ACTION: RegExp[] = [
+  /\b(can|could|will|would|please)\s+you\s+(please\s+)?(apply|register|enrol|enroll|book|pay|submit|file|change|cancel|reserve|allot|transfer|fill|send|email|book)\b/i,
+  /\b(apply|register|enrol|enroll|book|submit|fill|pay)\b[^.?!]*\bfor\s+me\b/i,
+  /\b(register|enrol|enroll|sign)\s+me\s+(up|in|for)\b/i,
+  /\bdo\s+it\s+for\s+me\b|\bkar\s+(do|dijiye)\s+mere\s+liye\b/i,
+];

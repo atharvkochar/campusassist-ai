@@ -1,0 +1,20 @@
+import type { CSSProperties, ReactNode } from "react";
+import { Header } from "@/components/shell/Header";
+import type { Campus } from "@/server/platform/campus";
+
+export function StudentShell({ campus, active, children }: { campus: Campus; active: "cases" | "case"; children: ReactNode }) {
+  return (
+    <div className="min-h-dvh" style={{ "--accent": campus.accent } as CSSProperties}>
+      <Header
+        campusName={campus.name}
+        accent={campus.accent}
+        area="Student"
+        nav={[
+          { href: `/${campus.slug}/ask`, label: "Ask" },
+          { href: `/${campus.slug}/cases`, label: "My cases", active: active === "cases" },
+        ]}
+      />
+      <main className="mx-auto max-w-2xl px-4 pt-6 pb-[max(2rem,env(safe-area-inset-bottom))]">{children}</main>
+    </div>
+  );
+}

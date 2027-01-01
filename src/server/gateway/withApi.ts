@@ -49,7 +49,7 @@ export function withApi(handler: Handler, opts: { limit?: { session: number; cam
     const requestId = traceId();
     const existing = req.cookies.get(SESSION_COOKIE)?.value;
     const sessionId = existing && SID_RE.test(existing) ? existing : traceId();
-    const params = await route.params;
+    const params = (await route?.params) ?? {}; // static routes (e.g. /internal/drain) get no params
     let res: Response;
     try {
       const campus = params.campus ? await getCampus(params.campus) : null;

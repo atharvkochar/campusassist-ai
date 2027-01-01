@@ -49,3 +49,4 @@ next-env.d.ts
 /eval/results.local.json
 
 .shot.mjs
+.probe.mjs

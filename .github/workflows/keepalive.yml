@@ -15,7 +15,8 @@ jobs:
     timeout-minutes: 3
     steps:
       - name: drain routing outbox
-        run: curl -fsS -X POST -H "x-drain-secret: ${{ secrets.DRAIN_SECRET }}" "${{ vars.PROD_URL }}/api/v1/internal/drain"
+        run: |
+          curl -fsS -X POST -H "x-drain-secret: ${{ secrets.DRAIN_SECRET }}" "${{ vars.PROD_URL }}/api/v1/internal/drain"
       - name: touch api
         run: curl -fsS "${{ vars.PROD_URL }}/api/v1/t/north/top" > /dev/null
   reseed:

@@ -44,7 +44,7 @@ type Handler = (ctx: ApiCtx, params: Record<string, string>) => Promise<Response
  * Gateway for every /api/v1 route: request id, anonymous session cookie, campus resolution,
  * per-session + per-campus rate limits, body validation, a 12 s deadline and problem+json errors.
  */
-export function withApi(handler: Handler, opts: { limit?: { session: number; campus: number }; deadlineMs?: number } = {}) {
+export function withApi(handler: Handler, opts: { limit?: { session: number; campus: number }; deadlineMs?: number; /** separate rate-limit bucket (default: shared with /ask) */ scope?: string } = {}) {
   return async (req: NextRequest, route: { params: Promise<Record<string, string>> }) => {
     const requestId = traceId();
     const existing = req.cookies.get(SESSION_COOKIE)?.value;
@@ -57,8 +57,8 @@ export function withApi(handler: Handler, opts: { limit?: { session: number; cam
         res = problem(404, "Unknown campus", "We couldn't find that campus. Pick one from the home page.");
       } else {
         const limited = opts.limit
-          ? ((await rateLimited(`s:${sessionId}`, opts.limit.session)).limited && "session") ||
-            (campus && (await rateLimited(`c:${campus.id}`, opts.limit.campus)).limited && "campus")
+          ? ((await rateLimited(`s:${opts.scope ? `${opts.scope}:` : ""}${sessionId}`, opts.limit.session)).limited && "session") ||
+            (campus && (await rateLimited(`c:${opts.scope ? `${opts.scope}:` : ""}${campus.id}`, opts.limit.campus)).limited && "campus")
           : false;
         if (limited) {
           res = problem(429, "Too many requests", limited === "session" ? "You're asking very fast. Wait a minute and try again." : "Lots of students are asking right now. Try again in a minute.", {}, { "retry-after": "30" });

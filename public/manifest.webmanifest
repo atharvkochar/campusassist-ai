@@ -1,0 +1,11 @@
+{
+  "name": "CampusAssist",
+  "short_name": "CampusAssist",
+  "description": "Answers from approved campus notices, with sources. Routes the rest to the right office.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#fafaf7",
+  "theme_color": "#0f5e63",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

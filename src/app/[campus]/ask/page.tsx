@@ -1,0 +1,24 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { getCampus, getDepartments } from "@/server/platform/campus";
+import demoQuestions from "../../../../seed/demo-questions.json";
+import { AskClient } from "./AskClient";
+
+export async function generateMetadata({ params }: { params: Promise<{ campus: string }> }): Promise<Metadata> {
+  const campus = await getCampus((await params).campus);
+  return { title: campus ? `Ask · ${campus.shortName}` : "Ask" };
+}
+
+export default async function AskPage({ params }: { params: Promise<{ campus: string }> }) {
+  const campus = await getCampus((await params).campus);
+  if (!campus) notFound();
+  const depts = await getDepartments(campus);
+  const chips = ((demoQuestions as Record<string, string[]>)[campus.slug] ?? []).slice(0, 6);
+  return (
+    <AskClient
+      campus={{ slug: campus.slug, name: campus.name, shortName: campus.shortName, accent: campus.accent, isDemo: campus.isDemo }}
+      departments={depts.map((d) => ({ slug: d.slug, name: d.name, slaHours: d.slaHours }))}
+      chips={chips}
+    />
+  );
+}

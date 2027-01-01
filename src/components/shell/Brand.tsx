@@ -3,16 +3,16 @@ import clsx from "clsx";
 
 /**
  * Logo mark: a notice with a folded corner and a speech tail, one line marked with a highlighter.
- * Squircle tile in the campus accent; the highlighter stays yellow everywhere.
+ * Squircle tile in the campus accent (Kestrel crimson by default); charcoal lines, pink highlighter.
  */
 export function Mark({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 64 64" aria-hidden className={clsx("shrink-0", className)}>
-      <path d="M32 0C56.5 0 64 7.5 64 32S56.5 64 32 64 0 56.5 0 32 7.5 0 32 0Z" fill="var(--campus, #0a7558)" />
+      <path d="M32 0C56.5 0 64 7.5 64 32S56.5 64 32 64 0 56.5 0 32 7.5 0 32 0Z" fill="var(--campus, #a3162e)" />
       <path d="M19 15.5a3 3 0 0 1 3-3h15.5l7.5 7.5v24.5a3 3 0 0 1-3 3H29l-8 6.5v-6.5h-2z" fill="#fff" />
-      <path d="M37.5 12.5V20h7.5" fill="#cfe5dc" />
-      <rect x="22.5" y="29" width="19" height="7" rx="1.6" fill="#ffd64a" />
-      <path d="M24.5 24h11M24.5 32.5h13M24.5 41h8" stroke="#0e1d19" strokeWidth="2.6" strokeLinecap="round" opacity=".82" />
+      <path d="M37.5 12.5V20h7.5" fill="#f3c9d1" />
+      <rect x="22.5" y="29" width="19" height="7" rx="1.6" fill="#f8d3da" />
+      <path d="M24.5 24h11M24.5 32.5h13M24.5 41h8" stroke="#23262b" strokeWidth="2.6" strokeLinecap="round" />
     </svg>
   );
 }

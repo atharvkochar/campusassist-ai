@@ -49,7 +49,7 @@ export default async function StaffInbox({ params, searchParams }: { params: Pro
   const now = clockNow().getTime();
 
   return (
-    <div data-campus className="min-h-dvh" style={{ "--campus": campus.accent } as CSSProperties}>
+    <div data-campus className="min-h-svh" style={{ "--campus": campus.accent } as CSSProperties}>
       <AutoRefresh ms={10_000} />
       <Header
         campusName={`${campus.shortName} Campus`}
@@ -66,7 +66,7 @@ export default async function StaffInbox({ params, searchParams }: { params: Pro
         }
       />
 
-      <div className="mx-auto max-w-[1680px] px-4 lg:px-6 xl:px-10 pt-4 pb-[max(2rem,env(safe-area-inset-bottom))]">
+      <main id="main" className="mx-auto max-w-[1680px] px-4 lg:px-6 xl:px-10 pt-4 pb-[max(2rem,env(safe-area-inset-bottom))]">
         <div className="md:grid md:grid-cols-[minmax(300px,380px)_1fr] xl:grid-cols-[440px_1fr] xl:gap-10 md:gap-6">
           {/* list: hidden on phones while a case is open */}
           <section aria-label="Cases" className={clsx("min-w-0", caseId && "hidden md:block")}>
@@ -123,7 +123,7 @@ export default async function StaffInbox({ params, searchParams }: { params: Pro
             )}
           </section>
         </div>
-      </div>
+      </main>
     </div>
   );
 }
@@ -133,7 +133,7 @@ function Sla({ item, now }: { item: InboxItem; now: number }) {
   const due = Date.parse(item.dueAt);
   const total = due - Date.parse(item.createdAt);
   const left = due - now;
-  if (left <= 0) return <span className="rounded-full bg-danger-soft px-2 py-0.5 text-xs font-medium text-danger">Overdue</span>;
+  if (left <= 0) return <span className="rounded-full bg-danger-soft px-2 py-0.5 text-xs font-medium text-danger tabular">Overdue by {span(-left)}</span>;
   const low = left < total * 0.25;
   return <span className={clsx("rounded-full px-2 py-0.5 text-xs tabular", low ? "bg-warn-soft font-medium text-warn" : "bg-sunk text-ink-2")}>Due in {span(left)}</span>;
 }

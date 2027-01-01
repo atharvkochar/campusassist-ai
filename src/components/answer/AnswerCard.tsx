@@ -36,7 +36,7 @@ export function AnswerCard({ answer, onCite, activeCite, onRoute, onAsk, readOnl
     <article className="ca-wipe ca-sweep rounded-2xl border border-line bg-surface shadow-card" aria-label="Answer">
       <div className="space-y-3.5 px-4 pt-3.5 pb-4 sm:px-5">
         <TrustStrip answer={a} />
-        <AnswerBlocks blocks={a.blocks} sources={a.sources} onCite={onCite} active={activeCite} />
+        <AnswerBlocks blocks={a.blocks} sources={a.sources} onCite={onCite} active={activeCite} today={a.asOf} />
 
         {a.outcome === "SAFETY_ESCALATED" && a.helplines?.length ? (
           <ul className="grid gap-2 sm:grid-cols-2">

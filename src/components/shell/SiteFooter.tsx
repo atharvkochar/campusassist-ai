@@ -1,15 +1,21 @@
 import Link from "next/link";
+import { Crest } from "./Crest";
+import { ThemeToggle } from "@/components/kit/ThemeToggle";
+import { CookieNote } from "@/components/kit/CookieNote";
 
 const REPO = "https://github.com/atharvkochar/campusassist-ai";
 
 /** Footer for the public pages. Contact details are the fictional campus helpdesk. */
 export function SiteFooter() {
   return (
-    <footer className="border-t border-line bg-surface">
+    <footer className="border-t border-line bg-surface" data-print="hide">
       <div className="mx-auto grid max-w-[1440px] gap-8 px-5 py-10 sm:px-8 xl:px-12 text-sm sm:grid-cols-3">
         <div>
-          <p className="font-semibold">CampusAssist</p>
-          <p className="mt-2 text-ink-3">Answers from your university&apos;s approved notices, with the source for every line.</p>
+          <p className="flex items-center gap-2.5 font-semibold">
+            <Crest className="size-9" /> Kestrel University
+          </p>
+          <p className="mt-3 max-w-[34ch] text-ink-3">CampusAssist answers from the university&apos;s approved notices, with the source for every line.</p>
+          <ThemeToggle className="mt-5 w-fit" />
         </div>
         <nav aria-label="Footer" className="grid gap-2">
           <Link className="w-fit text-ink-2 hover:text-accent" href="/north/ask">Ask North Campus</Link>
@@ -28,6 +34,7 @@ export function SiteFooter() {
           © {new Date().getFullYear()} CampusAssist. Kestrel University and its notices are fictional demo data, built for the Chubb &ldquo;The Unforeseen&rdquo; AI Case Competition.
         </p>
       </div>
+      <CookieNote />
     </footer>
   );
 }

@@ -1,4 +1,5 @@
 "use client";
+import { PasswordField } from "@/components/kit/PasswordField";
 import { useActionState } from "react";
 import { AlertCircle, Loader2 } from "lucide-react";
 import { signInWithEmail, type SignInState } from "@/app/actions/persona";
@@ -15,7 +16,7 @@ export function SignInForm({ next }: { next?: string }) {
       </div>
       <div className="grid gap-1.5">
         <label htmlFor="password" className="text-sm font-medium">Password</label>
-        <input id="password" name="password" type="password" autoComplete="current-password" required className={inputClass} />
+        <PasswordField id="password" name="password" />
       </div>
       {state.error ? (
         <p id="signin-error" role="alert" className="flex items-start gap-2 rounded-lg border border-danger/30 bg-danger-soft px-3 py-2 text-sm text-danger">

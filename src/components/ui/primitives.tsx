@@ -11,12 +11,12 @@ export function Button({ variant = "secondary", size = "md", className, ...props
     <button
       {...props}
       className={clsx(
-        "ca-press inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg font-medium disabled:cursor-not-allowed disabled:opacity-50",
+        "ca-press inline-flex cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-lg font-medium disabled:cursor-not-allowed disabled:opacity-50",
         size === "md" ? "min-h-11 px-4 text-[15px]" : "min-h-9 px-3 text-sm",
-        variant === "primary" && "bg-accent text-accent-ink hover:brightness-110",
+        variant === "primary" && "bg-accent text-accent-ink shadow-[0_6px_16px_-8px_var(--accent-glow)] hover:bg-accent-strong",
         variant === "secondary" && "border border-line-2 bg-surface text-ink hover:bg-sunk",
         variant === "ghost" && "text-ink-2 hover:bg-sunk hover:text-ink",
-        variant === "danger" && "bg-danger text-white hover:brightness-110",
+        variant === "danger" && "bg-danger text-white hover:brightness-95",
         className,
       )}
     />

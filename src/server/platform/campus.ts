@@ -49,3 +49,9 @@ export async function getDepartments(campus: Campus): Promise<Department[]> {
   deptCache.set(campus.id, { at: Date.now(), d });
   return d;
 }
+
+/** When this campus's notices last changed: the newest approved version. Null when unknown. */
+export async function noticesUpdatedAt(campus: Campus): Promise<string | null> {
+  const { data } = await serviceClient().from("document_versions").select("approved_at, created_at").eq("campus_id", campus.id).eq("status", "approved").order("approved_at", { ascending: false, nullsFirst: false }).limit(1).maybeSingle();
+  return data?.approved_at ?? data?.created_at ?? null;
+}

@@ -23,9 +23,9 @@ export default async function VersionPage({ params }: { params: Promise<{ campus
   const mine = v.uploaded_by === viewer.userId;
 
   return (
-    <div className="min-h-dvh">
+    <div className="min-h-svh">
       <DocsHeader campus={campus} viewerName={viewer.name} isAdmin={isAdmin} />
-      <main className="mx-auto max-w-3xl px-4 pt-4 pb-[max(2rem,env(safe-area-inset-bottom))]">
+      <main id="main" className="mx-auto max-w-3xl px-4 pt-4 pb-[max(2rem,env(safe-area-inset-bottom))]">
         <Link href={`/${slug}/staff/docs`} className="-ml-2 mb-2 inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-sm text-ink-2 hover:text-ink">
           <ArrowLeft className="size-4" aria-hidden /> Documents
         </Link>

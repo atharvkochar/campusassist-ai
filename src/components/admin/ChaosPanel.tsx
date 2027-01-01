@@ -5,6 +5,7 @@ import clsx from "clsx";
 import { RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/primitives";
 import { HATCH } from "./ui";
+import { HoldButton } from "@/components/kit/HoldButton";
 
 type Flag = { key: string; expiresAt: string };
 type Label = { key: string; label: string; effect: string };
@@ -67,7 +68,6 @@ export function ChaosPanel({ campus, campusName, isDemo, labels, initial, canRes
   }
 
   async function resetDemo() {
-    if (!confirm(`Reset the ${campusName} demo? Uploaded documents are removed, seeded notices restored and cached answers cleared. The audit log is kept.`)) return;
     setBusy("demo");
     try {
       const r = await post(campus, { op: "reset" });
@@ -111,10 +111,10 @@ export function ChaosPanel({ campus, campusName, isDemo, labels, initial, canRes
                 aria-label={l.label}
                 disabled={busy !== null}
                 onClick={() => toggle(l.key, !on)}
-                className="-my-2 -ml-1 grid h-11 w-14 shrink-0 place-items-center rounded-lg disabled:opacity-60"
+                className="ca-switch -my-2 -ml-1 grid h-11 w-14 shrink-0 cursor-pointer place-items-center rounded-lg disabled:opacity-60"
               >
                 <span className={clsx("inline-flex h-7 w-12 items-center rounded-full border transition-colors", on ? "border-warn bg-warn" : "border-line-2 bg-sunk")}>
-                  <span className={clsx("inline-block size-5 rounded-full bg-surface shadow transition-transform", on ? "translate-x-6" : "translate-x-1")} />
+                  <span className={clsx("ca-knob inline-block size-5 rounded-full bg-surface shadow-[0_1px_3px_rgb(0_0_0/0.25)]", on ? "translate-x-6 origin-right" : "translate-x-1 origin-left")} />
                 </span>
               </button>
               <div className="min-w-0 flex-1">
@@ -134,12 +134,13 @@ export function ChaosPanel({ campus, campusName, isDemo, labels, initial, canRes
           <RotateCcw className="size-4" aria-hidden /> Turn everything off
         </Button>
         {canResetDemo ? (
-          <Button variant="ghost" onClick={resetDemo} disabled={busy !== null}>
-            Reset demo campus
-          </Button>
+          <HoldButton onConfirm={resetDemo} disabled={busy !== null}>
+            Hold to reset demo campus
+          </HoldButton>
         ) : null}
         <span className="text-sm text-ink-3">{active.length ? `${active.length} simulation${active.length > 1 ? "s" : ""} on` : "No simulations on"} · every change is written to the audit log</span>
       </div>
+      {canResetDemo ? <p className="text-[13px] text-ink-3">Resetting removes uploaded documents, restores the seeded notices and clears cached answers. The audit log is kept.</p> : null}
       {msg ? (
         <p role="status" className={clsx("rounded-lg px-3 py-2 text-sm", msg.tone === "ok" ? "bg-ok-soft text-ok" : "bg-danger-soft text-danger")}>
           {msg.text}

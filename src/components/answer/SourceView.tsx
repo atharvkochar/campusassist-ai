@@ -57,7 +57,7 @@ export function SourceDetail({ s }: { s: Source }) {
       </dl>
       <figure>
         <figcaption className="mb-1.5 text-[13px] font-medium text-ink-2">The passage this answer used</figcaption>
-        <blockquote className="max-h-[45dvh] space-y-2.5 overflow-y-auto rounded-lg border-l-[3px] border-marker bg-sunk px-4 py-3.5 font-serif text-[15.5px] leading-[1.6] text-ink">
+        <blockquote className="max-h-[45dvh] space-y-2.5 overflow-y-auto rounded-xl bg-sunk px-4 py-3.5 font-serif text-[15.5px] leading-[1.6] text-ink">
           <Passage text={s.quote} />
         </blockquote>
       </figure>

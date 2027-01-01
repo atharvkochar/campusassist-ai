@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import Link from "next/link";
-import { ArrowLeftRight, ArrowUp, BookOpen, Loader2, Mail, Phone, RotateCcw, Square } from "lucide-react";
+import { ArrowLeftRight, ArrowUp, BookOpen, ChevronUp, Loader2, Mail, Phone, RotateCcw, Square } from "lucide-react";
 import type { Answer, Source } from "@/server/modules/answer/contract";
 import { askStream, type Problem } from "@/lib/sse-client";
 import { piiHint } from "@/lib/format";
@@ -31,7 +31,7 @@ const uid = () => (typeof crypto !== "undefined" && "randomUUID" in crypto ? cry
 
 type Helpdesk = { name: string; phone: string | null; email: string | null; hours: string | null } | null;
 
-export function AskClient({ campus, departments, chips, helpdesk }: { campus: CampusInfo; departments: Dept[]; chips: string[]; helpdesk: Helpdesk }) {
+export function AskClient({ campus, departments, chips, helpdesk, updatedAt }: { campus: CampusInfo; departments: Dept[]; chips: string[]; helpdesk: Helpdesk; updatedAt?: string | null }) {
   const [turns, setTurns] = useState<Turn[]>([]);
   const [text, setText] = useState("");
   const [active, setActive] = useState<{ turn: string; n: number } | null>(null);
@@ -43,6 +43,14 @@ export function AskClient({ campus, departments, chips, helpdesk }: { campus: Ca
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
   const draftKey = `draft:${campus.slug}`;
+  const [farDown, setFarDown] = useState(false);
+  const autoAsked = useRef(false);
+
+  useEffect(() => {
+    const on = () => setFarDown(window.scrollY > 1400);
+    window.addEventListener("scroll", on, { passive: true });
+    return () => window.removeEventListener("scroll", on);
+  }, []);
 
   // restore draft + case count; load popular questions (also what we show if the service is busy)
   useEffect(() => {
@@ -130,6 +138,17 @@ export function AskClient({ campus, departments, chips, helpdesk }: { campus: Ca
     void run(turn, history);
   }
 
+  // a question handed over from site search (/north/ask?q=...) is asked straight away, once
+  useEffect(() => {
+    if (autoAsked.current) return;
+    autoAsked.current = true;
+    const q = new URLSearchParams(window.location.search).get("q");
+    if (!q) return;
+    window.history.replaceState(null, "", window.location.pathname);
+    submit(q.slice(0, 1000));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   function retry(t: Turn) {
     const fresh = { ...t, status: "sending" as const, problem: undefined, stage: undefined, startedAt: Date.now() };
     patch(t.id, fresh);
@@ -150,7 +169,7 @@ export function AskClient({ campus, departments, chips, helpdesk }: { campus: Ca
   const empty = turns.length === 0;
 
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className="flex min-h-svh flex-col">
       <Header
         campusName={`${campus.shortName} Campus`}
         accent={campus.accent}
@@ -167,7 +186,7 @@ export function AskClient({ campus, departments, chips, helpdesk }: { campus: Ca
       />
 
       <div className="mx-auto grid w-full max-w-[1680px] flex-1 gap-8 px-4 lg:grid-cols-[minmax(0,1fr)_340px] lg:px-6 xl:grid-cols-[260px_minmax(0,1fr)_380px] xl:gap-12 xl:px-10">
-        <aside className="sticky top-14 hidden h-[calc(100dvh-3.5rem)] flex-col gap-8 overflow-y-auto py-8 xl:flex" aria-label="Suggestions and help">
+        <aside data-print="hide" className="sticky top-14 hidden h-[calc(100dvh-3.5rem)] flex-col gap-8 overflow-y-auto py-8 xl:flex" aria-label="Suggestions and help">
           {suggestions.length ? (
             <section>
               <h2 className="px-3 text-[13px] font-medium text-ink-3">Try asking</h2>
@@ -205,7 +224,7 @@ export function AskClient({ campus, departments, chips, helpdesk }: { campus: Ca
           </Link>
         </aside>
 
-        <main className="mx-auto flex w-full min-w-0 max-w-[800px] flex-col">
+        <main id="main" className="mx-auto flex w-full min-w-0 max-w-[800px] flex-col">
           <div className={`order-1 space-y-6 py-6 ${empty ? "flex-1 lg:flex-none lg:pt-[14vh]" : "flex-1"}`}>
             {empty ? (
               <section className="pt-4 sm:pt-10 lg:pt-0">
@@ -217,6 +236,11 @@ export function AskClient({ campus, departments, chips, helpdesk }: { campus: Ca
                 <p className="ca-rise mt-3 max-w-[60ch] text-[16px] leading-relaxed text-ink-2" style={{ ["--i" as string]: 3 }}>
                   Answers come only from approved notices of {campus.name}, with the source for every line. If the notices don&apos;t cover it, your question goes to the right office.
                 </p>
+                {updatedAt ? (
+                  <p className="ca-rise mt-2 text-[13.5px] text-ink-3" style={{ ["--i" as string]: 4 }}>
+                    Notices last updated <time dateTime={updatedAt}>{new Date(updatedAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" })}</time>
+                  </p>
+                ) : null}
               </section>
             ) : null}
 
@@ -253,6 +277,18 @@ export function AskClient({ campus, departments, chips, helpdesk }: { campus: Ca
             className={`order-3 sticky bottom-0 z-20 -mx-4 border-t border-line bg-paper/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur lg:mx-0 lg:px-0 ${empty ? "lg:static lg:border-0 lg:bg-transparent lg:backdrop-blur-none" : ""}`}
             style={{ viewTransitionName: "composer" } as React.CSSProperties}
           >
+            {farDown ? (
+              <button
+                type="button"
+                onClick={() => window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })}
+                className="ca-pop ca-press absolute -top-14 right-4 grid size-11 cursor-pointer place-items-center rounded-full border border-line bg-surface text-ink-2 shadow-card hover:text-ink lg:right-0"
+                style={{ ["--origin" as string]: "bottom center" }}
+                aria-label="Back to the first question"
+                data-print="hide"
+              >
+                <ChevronUp className="size-5" aria-hidden />
+              </button>
+            ) : null}
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -384,6 +420,11 @@ function StageLine({ t, onCite }: { t: Turn; onCite: (n: number) => void }) {
         {t.stage ?? (t.status === "sending" ? "Sending your question" : "Reading your question")}
       </p>
       {nudge ? <p className="mt-1 pl-6 text-[13px] text-ink-3">{nudge}</p> : null}
+      <div aria-hidden className="mt-3 grid gap-2">
+        <span className="ca-skeleton h-3 w-[92%]" />
+        <span className="ca-skeleton h-3 w-[78%]" />
+        <span className="ca-skeleton h-3 w-[55%]" />
+      </div>
       {t.sources?.length ? (
         <div className="mt-3 border-t border-line pt-2">
           <p className="px-2 text-[12.5px] font-medium text-ink-3">Found in</p>

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { CircleCheck } from "lucide-react";
 import type { Answer } from "@/server/modules/answer/contract";
 import { Button, Field, Sheet, inputClass } from "@/components/ui/primitives";
+import { CopyButton } from "@/components/kit/CopyButton";
 
 export type Dept = { slug: string; name: string; slaHours: number };
 type Sent = { id: string; publicNo: string; departmentName: string; merged?: boolean };
@@ -73,6 +74,7 @@ export function RouteSheet({ open, onOpenChange, campus, answer, departments }: 
               {sent.merged ? "You'd already asked this, so we added it to your open case" : `Sent to the ${sent.departmentName}`}. Your case number is <strong className="tabular rounded bg-marker-soft px-1 text-marker-ink">{sent.publicNo}</strong>.
             </span>
           </p>
+          <CopyButton text={sent.publicNo} label="Copy case number" className="-ml-2" />
           <p className="text-sm text-ink-2">They usually reply {slaText(chosen?.slaHours ?? 48)}. The reply will appear on the case page.</p>
           <div className="flex gap-2">
             <Link href={`/${campus}/cases/${sent.id}`} className="ca-press inline-flex min-h-11 items-center rounded-lg bg-accent px-4 font-medium text-accent-ink hover:bg-accent-strong">
@@ -109,8 +111,14 @@ export function RouteSheet({ open, onOpenChange, campus, answer, departments }: 
             </p>
           ) : null}
           <div className="flex items-center gap-3">
-            <Button type="submit" variant="primary" disabled={busy || question.trim().length < 2}>
-              {busy ? "Sending…" : "Send to office"}
+            <Button type="submit" variant="primary" disabled={busy || question.trim().length < 2} aria-busy={busy} className="relative min-w-40 overflow-hidden disabled:opacity-100">
+              {/* the button becomes its own progress bar while sending */}
+              <span
+                aria-hidden
+                className="absolute inset-y-0 left-0 bg-white/25"
+                style={{ width: busy ? "92%" : "0%", transition: busy ? "width 2.6s cubic-bezier(0.1, 0.7, 0.3, 1)" : "none" }}
+              />
+              <span className="relative">{busy ? "Sending…" : "Send to office"}</span>
             </Button>
             <span className="text-[13px] text-ink-3">Usually replies {slaText(chosen?.slaHours ?? 48)}</span>
           </div>

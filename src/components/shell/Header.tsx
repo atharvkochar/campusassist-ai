@@ -1,7 +1,8 @@
 import Link from "next/link";
 import clsx from "clsx";
 import { Menu } from "lucide-react";
-import { Mark } from "./Brand";
+import { Crest } from "./Crest";
+import { ThemeToggle } from "@/components/kit/ThemeToggle";
 
 export type NavItem = { href: string; label: string; active?: boolean; count?: number };
 
@@ -12,10 +13,10 @@ export type NavItem = { href: string; label: string; active?: boolean; count?: n
 export function Header({ campusName, accent, area, nav = [], who, right }: { campusName: string; accent: string; area?: string; nav?: NavItem[]; who?: string; right?: React.ReactNode }) {
   const fold = nav.length > 2;
   return (
-    <header className="sticky top-0 z-30 border-b border-line bg-surface/90 backdrop-blur supports-[backdrop-filter]:bg-surface/75" data-campus style={{ ["--campus" as string]: accent }}>
+    <header data-print="hide" className="sticky top-0 z-30 border-b border-line bg-surface/90 backdrop-blur supports-[backdrop-filter]:bg-surface/75" data-campus style={{ ["--campus" as string]: accent }}>
       <div className="mx-auto flex h-14 max-w-[1680px] items-center gap-2 px-4 lg:px-6 xl:px-10">
         <Link href="/" className="flex min-w-0 items-center gap-2.5 rounded-lg" aria-label={`CampusAssist home (${campusName})`}>
-          <Mark className="size-8" />
+          <Crest className="size-9" />
           <span className="flex min-w-0 flex-col leading-tight">
             <span className="truncate text-[15px] font-semibold tracking-tight">{campusName}</span>
             {area ? <span className="truncate text-[12px] text-ink-3">{area}</span> : null}
@@ -33,14 +34,20 @@ export function Header({ campusName, accent, area, nav = [], who, right }: { cam
             <summary className="ca-press flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded-lg px-3 text-sm font-medium text-ink-2 hover:bg-sunk [&::-webkit-details-marker]:hidden">
               <Menu className="size-5" aria-hidden /> Menu
             </summary>
-            <div className="absolute right-0 z-40 mt-2 grid w-56 gap-0.5 rounded-xl border border-line bg-surface p-1.5 shadow-card">
+            <div className="ca-pop absolute right-0 z-40 mt-2 grid w-60 gap-0.5 rounded-2xl border border-line bg-surface p-1.5 shadow-card" style={{ ["--origin" as string]: "top right" }}>
               {nav.map((n) => (
                 <NavLink key={n.href} n={n} block />
               ))}
+              <div className="mt-1 flex items-center justify-between border-t border-line px-3 pt-2.5 pb-1 text-[13px] text-ink-3">
+                Theme <ThemeToggle />
+              </div>
             </div>
           </details>
         ) : null}
 
+        <span className="hidden md:block">
+          <ThemeToggle />
+        </span>
         {who ? <span className="hidden max-w-40 truncate text-sm text-ink-3 lg:inline">{who}</span> : null}
         {right}
       </div>

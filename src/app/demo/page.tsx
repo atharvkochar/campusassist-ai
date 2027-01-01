@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "Demo: student and chaos panel side b
  */
 export default function DemoPage() {
   return (
-    <div className="min-h-dvh bg-paper">
+    <div className="min-h-svh bg-paper">
       <header className="border-b border-line bg-surface px-4 py-3">
         <div className="mx-auto flex max-w-[1400px] flex-wrap items-center gap-x-4 gap-y-2">
           <Brand sub="Split view · North Campus sandbox" />
@@ -18,7 +18,7 @@ export default function DemoPage() {
         </div>
       </header>
 
-      <main className="mx-auto hidden max-w-[1400px] gap-6 px-6 py-6 xl:flex">
+      <main id="main" className="mx-auto hidden max-w-[1400px] gap-6 px-6 py-6 xl:flex">
         <div className="shrink-0">
           <div className="rounded-[44px] border border-line-2 bg-surface p-3 shadow-sm">
             <iframe src="/north/ask" title="Student chat on a phone" width={390} height={844} className="block rounded-[32px] border border-line bg-paper" />

@@ -12,9 +12,9 @@ export function SharedAnswer({ answer, createdAt, campus }: { answer: Answer; cr
   const [n, setN] = useState<number | null>(null);
   const src = answer.sources.find((s) => s.n === n);
   return (
-    <div data-campus style={{ ["--campus" as string]: campus.accent }} className="min-h-dvh">
+    <div data-campus style={{ ["--campus" as string]: campus.accent }} className="min-h-svh">
       <Header campusName={campus.name} accent={campus.accent} area="Saved answer" nav={[{ href: `/${campus.slug}/ask`, label: "Ask a question" }]} />
-      <main className="mx-auto max-w-2xl space-y-4 px-4 py-6">
+      <main id="main" className="mx-auto max-w-2xl space-y-4 px-4 py-6">
         <p className="text-[13.5px] text-ink-3">
           Answered {fmtDateTime(createdAt)}, from the notices in effect that day. Notices may have changed since.
         </p>

@@ -42,9 +42,9 @@ export default async function AdminPage({ params, searchParams }: { params: Prom
   if (!who.ok) {
     if (panel !== "chaos" || !campus.isDemo) redirect(`/signin?reason=${who.reason}`);
     return (
-      <div className="min-h-dvh">
+      <div className="min-h-svh">
         <Header campusName={`${campus.shortName} Campus`} accent={campus.accent} area="Chaos panel" />
-        <main className="mx-auto max-w-3xl px-4 py-5">
+        <main id="main" className="mx-auto max-w-3xl px-4 py-5">
           <h1 className="mb-3 text-xl font-semibold">Simulate failures</h1>
           <ChaosPanel campus={slug} campusName={campus.shortName} isDemo={campus.isDemo} labels={labels} initial={sid ? await listChaos(campus.id, sid) : []} canResetDemo={false} />
           <p className="mt-4 text-sm text-ink-3">Campus admins can <a className="text-accent underline-offset-2 hover:underline" href="/signin">sign in</a> for health, audit and the isolation test.</p>
@@ -57,7 +57,7 @@ export default async function AdminPage({ params, searchParams }: { params: Prom
   const switchable = (await listCampuses()).filter((c) => adminOf.has(c.id));
 
   return (
-    <div className="min-h-dvh">
+    <div className="min-h-svh">
       <Header
         campusName={`${campus.shortName} Campus`}
         accent={campus.accent}
@@ -72,7 +72,7 @@ export default async function AdminPage({ params, searchParams }: { params: Prom
           </form>
         }
       />
-      <main className="mx-auto max-w-[1680px] px-4 lg:px-6 xl:px-10 pt-5 pb-[max(2rem,env(safe-area-inset-bottom))]">
+      <main id="main" className="mx-auto max-w-[1680px] px-4 lg:px-6 xl:px-10 pt-5 pb-[max(2rem,env(safe-area-inset-bottom))]">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <h1 className="text-xl font-semibold">{PANELS.find((p) => p.key === panel)!.label}</h1>
           {switchable.length > 1 ? <CampusSwitcher current={slug} panel={panel} campuses={switchable.map((c) => ({ slug: c.slug, shortName: c.shortName }))} /> : null}

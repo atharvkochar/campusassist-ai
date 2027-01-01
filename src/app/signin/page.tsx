@@ -30,14 +30,14 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
   const { reason, next } = await searchParams;
   const msg = reason ? REASONS[reason] : undefined;
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className="flex min-h-svh flex-col">
       <header className="border-b border-line bg-surface/80">
         <div className="mx-auto flex h-16 max-w-[1440px] items-center px-5 sm:px-8 xl:px-12">
           <Brand />
         </div>
       </header>
 
-      <main className="mx-auto grid w-full max-w-5xl flex-1 grid-cols-1 gap-10 px-4 py-10 sm:py-16 md:grid-cols-2">
+      <main id="main" className="mx-auto grid w-full max-w-5xl flex-1 grid-cols-1 gap-10 px-4 py-10 sm:py-16 md:grid-cols-2">
         <section className="ca-rise min-w-0">
           <h1 className="text-[28px] font-bold tracking-tight">Staff and admin sign in</h1>
           <p className="mt-2 text-ink-2">Your account decides where you land: office staff go to their case inbox, campus admins to the admin console.</p>

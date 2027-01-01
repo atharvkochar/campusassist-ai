@@ -51,3 +51,8 @@ next-env.d.ts
 .shot.mjs
 .probe.mjs
 .probe-llm.ts
+
+# one-off scripts in the project root run with local keys: never commit them
+/.*.mjs
+/.*.js
+/.*.ts

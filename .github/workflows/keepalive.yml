@@ -1,0 +1,42 @@
+# Keeps the free-tier demo healthy until the final (9 Jan 2027):
+#  - every 10 min: drain the routing outbox (retries/dead-letter) and touch the API so nothing idles
+#  - nightly 02:00 IST: reset the North sandbox (dates stay relative to "today") and pre-warm the demo answers
+name: keepalive
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+    - cron: "30 20 * * *"
+  workflow_dispatch:
+    inputs:
+      reseed: { description: "Reset the North sandbox now", type: boolean, default: false }
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: drain routing outbox
+        run: curl -fsS -X POST -H "x-drain-secret: ${{ secrets.DRAIN_SECRET }}" "${{ vars.PROD_URL }}/api/v1/internal/drain"
+      - name: touch api
+        run: curl -fsS "${{ vars.PROD_URL }}/api/v1/t/north/top" > /dev/null
+  reseed:
+    if: github.event.schedule == '30 20 * * *' || inputs.reseed
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      DEMO_PERSONA_PASSWORD: ${{ secrets.DEMO_PERSONA_PASSWORD }}
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      UPSTASH_REDIS_REST_URL: ${{ secrets.UPSTASH_REDIS_REST_URL }}
+      UPSTASH_REDIS_REST_TOKEN: ${{ secrets.UPSTASH_REDIS_REST_TOKEN }}
+      LLM_ORDER: groq-a,groq-b,gemini
+      GEMINI_MODEL: gemini-3.5-flash-lite
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npx tsx --conditions=react-server seed/seed.ts --campus north
+      - run: npx tsx --conditions=react-server seed/prewarm.ts

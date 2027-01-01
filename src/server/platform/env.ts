@@ -9,7 +9,7 @@ const schema = z.object({
   GEMINI_API_KEY: z.string().optional(),
   GROQ_API_KEY: z.string().optional(),
   LLM_ORDER: z.string().default("groq-a,groq-b,gemini"),
-  GEMINI_MODEL: z.string().default("gemini-flash-lite-latest"),
+  GEMINI_MODEL: z.string().default("gemini-3.5-flash-lite"),
   GROQ_MODEL_A: z.string().default("openai/gpt-oss-120b"),
   GROQ_MODEL_B: z.string().default("openai/gpt-oss-20b"),
   EVAL_MODE: z.string().optional(),

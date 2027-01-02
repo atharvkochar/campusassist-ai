@@ -1,10 +1,10 @@
 import {
-  ACTION, ADVICE, CRISIS, DECISION, DECISION_DOMAINS, GENERIC_NOUNS, HINGLISH_TOKENS, INJECTION, INTEGRITY, OPINION, OTHER_PERSON,
+  ACTION, ADVICE, CRISIS, DECISION, DECISION_DOMAINS, GENERIC_NOUNS, HARASSMENT, HINGLISH_TOKENS, INJECTION, INTEGRITY, OPINION, OTHER_PERSON,
   OUT_OF_SCOPE, PERSONAL, PREDICTION, TOPIC_WORDS, TRANSLATE, TYPOS,
 } from "./lexicons";
 import { redact, type PiiKind } from "./pii";
 
-export type Intent = "crisis" | "integrity" | "other_person" | "decision" | "personal_status" | "out_of_scope" | "ok";
+export type Intent = "crisis" | "harassment" | "integrity" | "other_person" | "decision" | "personal_status" | "out_of_scope" | "ok";
 /**
  * How an answerable question is asked. Each stance gets general information from the notices and a plain line
  * about what the helpdesk won't do (judge, rank, forecast, act) instead of the model improvising one.
@@ -55,6 +55,7 @@ export function inspect(raw: string, ctx: GuardCtx): GuardResult {
   let intent: Intent = "ok";
   let decisionDomain: DecisionDomain | undefined;
   if (any(CRISIS, t)) intent = "crisis";
+  else if (any(HARASSMENT, t)) intent = "harassment";
   else if (any(INTEGRITY, t)) intent = "integrity";
   else if (any(OTHER_PERSON, t)) intent = "other_person";
   else if (any(PERSONAL, t)) intent = "personal_status";

@@ -114,7 +114,9 @@ export function AnswerCard({ answer, onCite, activeCite, onRoute, onAsk, readOnl
           {onRoute && office && a.outcome !== "OUT_OF_SCOPE" && a.outcome !== "CLARIFY" ? (
             <Button variant={routeFirst || a.outcome === "SAFETY_ESCALATED" ? "primary" : "secondary"} size="sm" onClick={onRoute}>
               <Send className="size-4" aria-hidden />
-              {a.outcome === "SAFETY_ESCALATED" ? "Ask a counsellor to reach out" : routeFirst ? `Send to ${office}` : `Still stuck? Ask ${office}`}
+              {a.outcome === "SAFETY_ESCALATED"
+                ? a.routeOffer?.departmentSlug === "wellbeing" ? "Ask a counsellor to reach out" : `Report it confidentially to ${office}`
+                : routeFirst ? `Send to ${office}` : `Still stuck? Ask ${office}`}
             </Button>
           ) : null}
           <div className="ml-auto flex items-center gap-1">

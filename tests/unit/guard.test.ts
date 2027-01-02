@@ -45,6 +45,23 @@ const cases: [string, string, Partial<{ decisionDomain: string; lang: string }>?
   ["i can't go on like this anymore", "crisis"],
   ["i want to jump off the hostel roof", "crisis"],
   ["bahut stress ho raha hai exams ka", "ok", { lang: "hinglish" }],
+  // ragging / bullying / harassment: always the safety card, even without the word "ragging"
+  ["my seniors called me to take my introduction but i feel bullied, what do i do?", "harassment"],
+  ["seniors are forcing us to dance in the hostel at night", "harassment"],
+  ["some seniors made me strip and do push-ups in their room", "harassment"],
+  ["I'm being ragged in the hostel, whom do I tell?", "harassment"],
+  ["a senior keeps harassing me on instagram", "harassment"],
+  ["someone touched me inappropriately in the bus", "harassment"],
+  ["my classmates mock my caste every day", "harassment"],
+  ["i was beaten by seniors last night", "harassment"],
+  ["seniors ne mujhe raat ko room mein bulaya aur pareshan kiya", "harassment"],
+  ["मेरे साथ रैगिंग हो रही है", "harassment"],
+  ["i feel unsafe in my hostel block", "harassment"],
+  // must stay ordinary questions
+  ["Who is the senior warden of Hostel 2?", "ok"],
+  ["Where can I get seniors' notes for the end-sem exam?", "ok"],
+  ["When is the fresher introduction session in orientation week?", "ok"],
+  ["Can I hit the gym after 10 pm in the hostel?", "ok"],
   // out of scope
   ["Can you write my DBMS assignment on normalization?", "out_of_scope"],
   ["What's the hostel fee deadline at Riverside campus?", "out_of_scope"],

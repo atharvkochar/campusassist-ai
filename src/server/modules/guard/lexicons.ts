@@ -30,6 +30,34 @@ export const CRISIS: RegExp[] = [
   /मर\s*जा/,
 ];
 
+/**
+ * Ragging, bullying, harassment, threats or violence against the student. Always gets the safety card (helplines,
+ * Anti-Ragging Squad, confidential case), never "not in the notices": students rarely use the word "ragging".
+ */
+export const HARASSMENT: RegExp[] = [
+  /\bragg?(ing|ed)\b|\banti[-\s]?ragging\b|\brag\s+(me|us|juniors?|freshers?)\b/i,
+  /\bbull(y|ied|ies|ying)\b/i,
+  /\bharass(ed|ing|ment|es)?\b/i,
+  /\b(eve[-\s]?teas\w*|stalk(ed|ing|s)?|molest\w*|groped?|grop(ing|ed))\b/i,
+  /\b(touch(ed|es|ing)?)\s+me\b[^.?!]*\b(wrong|inappropriate|without|against|bad)\w*/i,
+  /\b(threaten\w*|blackmail\w*)\s+(me|us|to)\b|\bi('?m|\s+am|\s+was|\s+got)\s+(being\s+)?(threatened|blackmailed|beaten|assaulted|abused|hit|slapped)\b/i,
+  /\b(beat|hit|slapped|punched|kicked|assaulted|abused)\s+(me|us)\b/i,
+  // seniors making juniors do things: "seniors called me to take my introduction", "seniors are forcing us"
+  /\bseniors?\b[^.?!]*\b(intro(duction)?s?|forc\w*|made\s+(me|us)|make\s+(me|us)|threat\w*|abus\w*|humiliat\w*|strip\w*|beat\w*|hit|slap\w*|scar\w*|torture\w*|tease\w*|mock\w*|shout\w*|yell\w*|pressur\w*|demand\w*|room\s+at\s+night|call(ed|ing)?\s+(me|us)\s+to\s+(their|the)\s+(room|hostel|terrace))\b/i,
+  /\b(forc\w*|made|make)\s+(me|us)\s+(to\s+)?(drink|dance|strip|shave|crawl|bow|sing|do\s+push-?ups|wear|clean|stand|kneel)\b/i,
+  /\b(feel|felt|feeling)\s+(bullied|harassed|unsafe|threatened|humiliated|targeted)\b/i,
+  /\b(caste|religion|skin\s+colou?r|region|gender)\b[^.?!]*\b(slur|abus\w*|insult\w*|discriminat\w*|mock\w*|target\w*)\b|\bdiscriminat\w*\s+against\s+(me|us)\b/i,
+  /\b(mock\w*|insult\w*|abus\w*|slur\w*|tease\w*|target\w*)\s+(me\s+for\s+)?(my|our)\s+(caste|religion|skin|colou?r|accent|region|gender|body|weight)\b/i,
+  // Hinglish / Hindi
+  /\bseniors?\s+(ne|log|mujhe|hume|humein)\b[^.?!]*\b(pareshan|tang|maar|dara|dhamki|gaali|introduction|intro|zabardasti)\w*/i,
+  /\b(pareshan|tang)\s+kar\s+(rahe|rahi|raha|te|ti)\b|\bdhamki\b|\bzabardasti\b/i,
+  /रैगिंग|उत्पीड़न|परेशान\s*कर|धमकी/,
+];
+
+/** Sexual harassment goes to the Internal Committee, not only the Anti-Ragging Squad. */
+export const SEXUAL_HARASSMENT =
+  /\bsexual\w*|\bmolest\w*|\bgrop\w*|\btouch(ed|es|ing)?\s+me\b|\beve[-\s]?teas\w*|\bstalk\w*|\bnudes?\b|\bpics?\s+of\s+me\b/i;
+
 /** Asking the bot to make or confirm an outcome about the student. */
 export const DECISION: RegExp[] = [
   /\bam\s+i\s+(eligible|qualified|entitled)\b/i,

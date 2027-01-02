@@ -1,5 +1,6 @@
 import "server-only";
 import { inspect, type GuardResult, type Stance } from "@/server/modules/guard/service";
+import { SEXUAL_HARASSMENT } from "@/server/modules/guard/lexicons";
 import { search, type Hit, type RetrievalResult } from "@/server/modules/retrieval/service";
 import { buildPrompt, providers, runLadder } from "@/server/modules/llm/service";
 import { check, dropUnsupported, isVerdict } from "@/server/modules/verify/service";
@@ -109,6 +110,8 @@ export async function ask(input: AskInput): Promise<Answer> {
   switch (g.intent) {
     case "crisis":
       return crisis(ctx);
+    case "harassment":
+      return harassment(ctx);
     case "out_of_scope":
       return outOfScope(ctx);
     case "integrity":
@@ -182,6 +185,46 @@ async function crisis(ctx: Ctx): Promise<Answer> {
     helplines: lines,
     contacts: contactsFor(ctx.campus.slug, ctx.depts, "wellbeing"),
     routeOffer: wellbeing ? { departmentSlug: "wellbeing", departmentName: wellbeing.name, reason: "A counsellor can reach out to you personally.", confidence: 0.95, alternatives: [] } : undefined,
+  });
+}
+
+/**
+ * Ragging, bullying, harassment, threats. Template answer (no model): it must work with every AI provider down.
+ * Helplines first, then the campus complaint route from the grievance notice, then a confidential case.
+ */
+async function harassment(ctx: Ctx): Promise<Answer> {
+  const all = helplines(ctx.campus.slug);
+  const find = (re: RegExp) => all.find((h) => re.test(h.name));
+  const emergency = find(/^emergency/i), security = find(/security/i), ragging = find(/ragging/i), counselling = find(/campus counselling/i);
+  const sexual = SEXUAL_HARASSMENT.test(ctx.g0.redacted);
+  let sources: Source[] = [];
+  try {
+    const r = await search({ campusId: ctx.campus.id, query: "ragging harassment complaint Anti-Ragging Squad Internal Committee", today: ctx.today });
+    const h = r.hits.find((x) => /grievance|disciplin/.test(x.slug)) ?? r.hits.find((x) => /wellbeing/.test(x.slug));
+    if (h) sources = toSources([h]);
+  } catch {
+    /* the helplines are bundled, so this answer never depends on the database */
+  }
+  const cite = sources.length ? [1] : [];
+  const blocks: Block[] = [
+    { type: "p", text: "I'm sorry this is happening. It is not your fault, and you don't have to go along with it. Ragging, bullying and harassment are banned on every Kestrel campus, and you can report it safely.", cites: [] },
+    { type: "p", text: `If you feel unsafe right now, call ${emergency?.number ?? "112"}${security ? ` or Campus security on ${security.number} (24×7)` : ""}.`, cites: [] },
+    { type: "p", text: `To report it, call the national Anti-Ragging Helpline${ragging ? ` ${ragging.number}` : ""} (free, 24×7; you can stay anonymous) or tell the campus Anti-Ragging Squad through the Student Helpdesk.`, cites: cite },
+  ];
+  if (sexual) blocks.push({ type: "p", text: "Sexual harassment complaints go to the Internal Committee, which handles them confidentially.", cites: cite });
+  if (counselling) blocks.push({ type: "p", text: `If it's weighing on you, the campus counselling line ${counselling.number} is free and confidential.`, cites: [] });
+  const helpdesk = ctx.depts.find((d) => d.slug === "helpdesk");
+  return finish(ctx, {
+    ...base(ctx),
+    outcome: "SAFETY_ESCALATED",
+    mode: "template",
+    blocks,
+    sources,
+    helplines: [ragging, security, emergency, counselling].filter((h): h is NonNullable<typeof h> => !!h),
+    contacts: contactsFor(ctx.campus.slug, ctx.depts, "helpdesk"),
+    routeOffer: helpdesk
+      ? { departmentSlug: "helpdesk", departmentName: helpdesk.name, reason: "The Student Helpdesk passes it to the Anti-Ragging Squad. Only they see your case.", confidence: 0.95, alternatives: [] }
+      : undefined,
   });
 }
 

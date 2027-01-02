@@ -41,13 +41,13 @@ yarn-error.log*
 next-env.d.ts
 
 # local
-.env*
 !.env.example
 .superpowers/
 /test-results/
 /playwright-report/
 /eval/results.local.json
 
-.shot.mjs
-.probe.mjs
-.probe-llm.ts
+# one-off scripts in the project root run with local keys: never commit them
+/.*.mjs
+/.*.js
+/.*.ts

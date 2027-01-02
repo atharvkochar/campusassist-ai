@@ -14,8 +14,7 @@ function apply(t: Theme) {
   if (t === "system") el.removeAttribute("data-theme");
   else el.setAttribute("data-theme", t);
   try {
-    if (t === "system") localStorage.removeItem("theme");
-    else localStorage.setItem("theme", t);
+    localStorage.setItem("theme", t);
   } catch {}
   window.dispatchEvent(new CustomEvent("themechange", { detail: t }));
 }
@@ -24,12 +23,12 @@ function apply(t: Theme) {
  * Light / device / dark. The pill glides: its leading edge moves first and the trailing edge catches up.
  */
 export function ThemeToggle({ className = "" }: { className?: string }) {
-  const [theme, setTheme] = useState<Theme>("system");
+  const [theme, setTheme] = useState<Theme>("light");
   const [right, setRight] = useState(false);
   useEffect(() => {
     try {
       const t = localStorage.getItem("theme");
-      if (t === "light" || t === "dark") setTheme(t);
+      if (t === "system" || t === "dark") setTheme(t);
     } catch {}
     const sync = (e: Event) => setTheme((e as CustomEvent<Theme>).detail);
     window.addEventListener("themechange", sync);
@@ -72,4 +71,5 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
 }
 
 /** Inline script for <head>: applies a saved theme before first paint so pages never flash. */
-export const THEME_BOOT = `try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}`;
+// Light unless the visitor picked otherwise. <html> ships with data-theme="light"; this runs before paint.
+export const THEME_BOOT = `try{var t=localStorage.getItem("theme"),e=document.documentElement;if(t==="dark")e.setAttribute("data-theme","dark");else if(t==="system")e.removeAttribute("data-theme")}catch(e){}`;

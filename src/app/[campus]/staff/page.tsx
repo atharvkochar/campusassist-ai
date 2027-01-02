@@ -36,6 +36,7 @@ export default async function StaffInbox({ params, searchParams }: { params: Pro
   const [depts, items] = await Promise.all([getDepartments(campus), listInbox(sb, campus)]);
 
   const isAdmin = memberships.some((m) => m.role === "campus_admin");
+  const canPublish = isAdmin || viewer.memberships.some((m) => m.campusId === campus.id && m.role === "doc_owner");
   const myDept = depts.find((d) => d.id === memberships.find((m) => m.departmentId)?.departmentId);
   const triage = isAdmin || !!myDept?.isDefault;
   const tabs = triage ? [...BASE_TABS, FAILED_TAB] : BASE_TABS;
@@ -56,6 +57,11 @@ export default async function StaffInbox({ params, searchParams }: { params: Pro
         accent={campus.accent}
         area={`Staff · ${myDept?.name ?? (isAdmin ? "All offices" : "Office")}`}
         who={viewer.name}
+        nav={[
+          { href: `/${campus.slug}/staff`, label: "Case inbox", active: true },
+          ...(canPublish ? [{ href: `/${campus.slug}/staff/docs`, label: "Notices" }] : []),
+          ...(isAdmin ? [{ href: `/${campus.slug}/admin`, label: "Admin" }] : []),
+        ]}
         right={
           <form action={signOut}>
             <Button type="submit" variant="ghost" size="sm">

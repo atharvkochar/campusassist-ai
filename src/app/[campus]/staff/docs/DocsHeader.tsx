@@ -6,15 +6,15 @@ import { Button } from "@/components/ui/primitives";
 
 export function DocsHeader({ campus, viewerName, isAdmin }: { campus: Campus; viewerName: string; isAdmin: boolean }) {
   const nav = [
-    { href: `/${campus.slug}/staff`, label: "Inbox" },
-    { href: `/${campus.slug}/staff/docs`, label: "Documents", active: true },
+    { href: `/${campus.slug}/staff`, label: "Case inbox" },
+    { href: `/${campus.slug}/staff/docs`, label: "Notices", active: true },
     ...(isAdmin ? [{ href: `/${campus.slug}/admin`, label: "Admin" }] : []),
   ];
   return (
     <Header
       campusName={`${campus.shortName} Campus`}
       accent={campus.accent}
-      area="Documents"
+      area="Notices"
       who={viewerName}
       nav={nav}
       right={

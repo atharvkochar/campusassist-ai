@@ -26,7 +26,7 @@ export async function extractText(bytes: Uint8Array, filename: string): Promise<
       throw new IngestError(422, "corrupt", "This PDF looks damaged and can't be read. Export it again, or paste the text.");
     }
     if (text.replace(/\s/g, "").length < 40) throw new IngestError(422, "no_text", "We couldn't read text in this PDF (it looks scanned). Upload a text PDF, or paste the text.");
-    return text;
+    return pdfHeadings(text);
   }
 
   if (TEXT_EXT.test(filename)) {
@@ -44,4 +44,23 @@ export async function extractText(bytes: Uint8Array, filename: string): Promise<
 function startsWith(bytes: Uint8Array, sig: string) {
   for (let i = 0; i < sig.length; i++) if (bytes[i] !== sig.charCodeAt(i)) return false;
   return true;
+}
+
+/**
+ * PDF text comes back as layout lines with no markdown, so a multi-topic notice would be one long passage and its
+ * later sections would never reach the answer. Mark section headings so the chunker splits per topic: a short line
+ * (no closing punctuation) that starts a new block, followed by a full-width body line.
+ */
+export function pdfHeadings(text: string): string {
+  const lines = text.split(/\r?\n/).map((l) => l.trim());
+  const out: string[] = [];
+  for (let i = 0; i < lines.length; i++) {
+    const l = lines[i], prev = lines[i - 1] ?? "", next = lines[i + 1] ?? "";
+    const heading =
+      l.length >= 3 && l.length <= 80 && !/[.,;]$/.test(l) && /^[A-Z0-9]/.test(l) &&
+      (!prev || /[.!?:]$/.test(prev) || prev.length <= 80) &&
+      /^[A-Z0-9]/.test(next) && next.length >= 60;
+    out.push(heading ? `\n## ${l}` : l);
+  }
+  return out.join("\n");
 }

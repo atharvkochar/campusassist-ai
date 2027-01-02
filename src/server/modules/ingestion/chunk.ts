@@ -27,7 +27,8 @@ export function chunkMarkdown(title: string, body: string, maxChars = 1600, over
       out.push({ ord: out.length, heading: s.heading, content: text });
       continue;
     }
-    const paras = text.split(/\n\n/);
+    // a paragraph longer than a chunk (PDF text often has no blank lines) is split at sentence ends
+    const paras = text.split(/\n\n/).flatMap((p) => (p.length > maxChars ? p.split(/(?<=[.!?])\s+(?=[A-Z0-9])/) : [p]));
     let buf = "";
     for (const p of paras) {
       if ((buf + "\n\n" + p).length > maxChars && buf) {
